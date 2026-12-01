@@ -14,8 +14,9 @@ tech:
   - LiPo battery
   - 3D printing
 cover:
-  src: /projects/sound-reactive-flower/cover.svg
-  alt: "[ADD: describe the photo, e.g. the flower glowing on its printed base]"
+  src: /projects/sound-reactive-flower/glow-poster.jpg
+  video: /projects/sound-reactive-flower/glow.mp4
+  alt: Video of the orange flower on its white 3D-printed base, its centre and stem lighting up and dimming in time with music playing nearby
 gallery:
   - src: /projects/sound-reactive-flower/photo-1.svg
     alt: "[ADD: describe the photo, e.g. the electronics inside the base]"

@@ -9,6 +9,8 @@ const image = z.object({
   // Optional .mp4 under /public. When set, it plays (muted, looping) in place
   // of the image, and the image becomes its poster frame.
   video: z.string().optional(),
+  // Set to false for a video without a sound track, to hide its Sound on/off button.
+  audio: z.boolean().default(true),
 });
 
 const projects = defineCollection({

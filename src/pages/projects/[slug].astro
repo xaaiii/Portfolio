@@ -90,6 +90,12 @@ const home = url('/');
                     // Videos play in place, with controls to pause or go full screen.
                     <div class="gallery-link gallery-video">
                       <Media src={img.src} alt={img.alt} video={img.video} controls />
+                      {/* Videos autoplay muted (browsers require it); this turns the sound on. */}
+                      {img.audio && <button type="button" class="sound-btn" data-sound-toggle aria-pressed="false">
+                        <svg class="icon-off" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 6h2.5L8 3v10L4.5 10H2z" fill="currentColor"/><path d="m11 6 4 4m0-4-4 4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+                        <svg class="icon-on" aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 6h2.5L8 3v10L4.5 10H2z" fill="currentColor"/><path d="M10.5 5.5a3.5 3.5 0 0 1 0 5M12.5 3.5a6.3 6.3 0 0 1 0 9" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                        <span class="sound-label">Sound on</span>
+                      </button>}
                     </div>
                   ) : (
                     <a href={url(img.src)} class="gallery-link" aria-label={`Open full-size image ${i + 1} of ${images.length}`}>
@@ -137,7 +143,78 @@ const home = url('/');
   </article>
 </Base>
 
+<script>
+  // Sound toggle for gallery videos. Turning one video's sound on mutes the
+  // others, so two clips never play audio over each other. The button follows
+  // the video's own state too, in case the built-in controls are used instead.
+  const pairs = [...document.querySelectorAll<HTMLButtonElement>('[data-sound-toggle]')]
+    .map((btn) => ({ btn, video: btn.parentElement?.querySelector('video') }))
+    .filter((p): p is { btn: HTMLButtonElement; video: HTMLVideoElement } => !!p.video);
+
+  function render({ btn, video }: { btn: HTMLButtonElement; video: HTMLVideoElement }) {
+    const on = !video.muted;
+    btn.setAttribute('aria-pressed', String(on));
+    btn.classList.toggle('is-on', on);
+    btn.querySelector('.sound-label')!.textContent = on ? 'Sound off' : 'Sound on';
+  }
+
+  pairs.forEach((pair) => {
+    pair.btn.addEventListener('click', () => {
+      const turnOn = pair.video.muted;
+      if (turnOn) pairs.forEach((o) => o !== pair && (o.video.muted = true));
+      pair.video.muted = !turnOn;
+      if (turnOn) pair.video.play().catch(() => {});
+    });
+    pair.video.addEventListener('volumechange', () => pairs.forEach(render));
+    render(pair);
+  });
+</script>
+
 <style>
+  .gallery-video {
+    position: relative;
+  }
+  .sound-btn {
+    position: absolute;
+    top: 0.75rem;
+    right: 0.75rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.5rem;
+    padding: 0 0.9rem 0 0.75rem;
+    border-radius: 999px;
+    background: rgb(22 24 29 / 0.8);
+    color: var(--color-snow);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    transition:
+      transform 160ms var(--ease-out),
+      background-color 160ms ease;
+  }
+  .sound-btn:active {
+    transform: scale(0.96);
+  }
+  .sound-btn.is-on {
+    background: var(--color-accent);
+    color: var(--color-ink);
+  }
+  .sound-btn .icon-on,
+  .sound-btn.is-on .icon-off {
+    display: none;
+  }
+  .sound-btn.is-on .icon-on {
+    display: block;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sound-btn:active {
+      transform: none;
+    }
+  }
   .tag-night {
     background: var(--color-night-2);
     border-color: var(--color-rule);
