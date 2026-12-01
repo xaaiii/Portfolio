@@ -1,10 +1,11 @@
 ---
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
-import SectionHeading from '../components/SectionHeading.astro';
+import ProjectsTitle from '../components/ProjectsTitle.astro';
 import FeaturedProject from '../components/FeaturedProject.astro';
 import ProjectGroup from '../components/ProjectGroup.astro';
 import ToolsStrip from '../components/ToolsStrip.astro';
+import ChapterTag from '../components/ChapterTag.astro';
 import Experience from '../components/Experience.astro';
 import About from '../components/About.astro';
 import Contact from '../components/Contact.astro';
@@ -26,11 +27,7 @@ const motifs = { robotics: 'arm', embedded: 'circuit', design: 'gear', fabricati
     {featured && <FeaturedProject project={featured} />}
 
     <section aria-labelledby="projects-title">
-      <div class="bg-paper">
-        <div class="mx-auto max-w-6xl px-4 pb-4 pt-24 sm:px-6 sm:pt-32">
-          <SectionHeading index="01" label="Projects" title="More things I’ve designed and built" id="projects-title" />
-        </div>
-      </div>
+      <ProjectsTitle />
 
       {
         groups.map((group, i) => (
@@ -42,12 +39,14 @@ const motifs = { robotics: 'arm', embedded: 'circuit', design: 'gear', fabricati
             total={groups.length}
             theme={themes[i % themes.length]}
             motif={motifs[group.key]}
+            prev={i === 0 ? 'paper' : themes[(i - 1) % themes.length]}
           />
         ))
       }
     </section>
   </div>
 
+  <ChapterTag />
   <ToolsStrip />
 
   <Experience />
