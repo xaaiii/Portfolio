@@ -33,12 +33,19 @@ const facts = [
           <span class="badge">Featured project</span>
           <span class="label">{project.code} · {categories[data.category].label}</span>
         </div>
-        <h2 id="featured-title" class="mt-4 max-w-[18ch] text-[clamp(2.25rem,5.5vw,4.5rem)] font-semibold leading-[1] tracking-[-0.035em] text-snow">
-          {data.title}
+        <h2 id="featured-title" class="feature-title mt-4 max-w-[18ch] font-semibold leading-[1] tracking-[-0.035em] text-snow">
+          <a href={href} class="title-link">{data.title}</a>
         </h2>
-        <div class="mt-6 grid gap-6 lg:grid-cols-12">
-          <p class="text-lg text-snow-2 lg:col-span-6"><Text value={data.summary} /></p>
-          <dl class="grid gap-x-6 gap-y-3 sm:grid-cols-3 lg:col-span-6">
+        <div class="mt-5 grid gap-6 lg:grid-cols-12">
+          <div class="lg:col-span-6">
+            <p class="feature-summary text-snow-2"><Text value={data.summary} /></p>
+            <!-- Kept right under the summary so it is on screen even on short laptop displays. -->
+            <a href={href} class="btn btn-accent mt-5">
+              Read the case study
+              <svg class="nudge-right" aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10m0 0L8 3m4 4-4 4" stroke="currentColor" stroke-width="1.8"/></svg>
+            </a>
+          </div>
+          <dl class="feature-facts grid gap-x-6 gap-y-3 sm:grid-cols-3 lg:col-span-6">
             {
               facts.map((f) => (
                 <div class="border-t border-rule-strong pt-2">
@@ -49,10 +56,6 @@ const facts = [
             }
           </dl>
         </div>
-        <a href={href} class="btn btn-accent mt-8">
-          Read the case study
-          <svg class="nudge-right" aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10m0 0L8 3m4 4-4 4" stroke="currentColor" stroke-width="1.8"/></svg>
-        </a>
       </div>
     </div>
   </div>
@@ -120,6 +123,31 @@ const facts = [
     position: relative;
     background: var(--color-night);
     height: 300vh; /* grow, hold, then shrink away */
+  }
+  /* Sized by the smaller of screen width and height, so the story fits on short screens. */
+  .feature-title {
+    font-size: clamp(2rem, min(5.5vw, 7.5vh), 4.5rem);
+  }
+  .feature-summary {
+    font-size: clamp(1rem, min(1.4vw, 2.2vh), 1.125rem);
+  }
+  .title-link {
+    text-decoration-line: underline;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 8px;
+    transition: text-decoration-color 200ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .title-link:hover {
+      text-decoration-color: var(--color-accent);
+    }
+  }
+  /* Very short screens: drop the facts row; they are on the project page. */
+  @media (max-height: 700px) {
+    .feature-facts {
+      display: none;
+    }
   }
   .dimmer {
     position: absolute;
