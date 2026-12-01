@@ -48,6 +48,7 @@ const inProgress = /progress/i.test(data.status);
     display: flex;
     flex-direction: column;
     height: 100%;
+    color: var(--color-ink); /* cards stay light on any band, so pin their text colours */
     background: var(--color-card);
     border: 1px solid var(--color-line);
     border-radius: 14px;
@@ -57,6 +58,9 @@ const inProgress = /progress/i.test(data.status);
       transform 220ms var(--ease-out),
       box-shadow 220ms var(--ease-out),
       border-color 220ms ease;
+  }
+  .card .label {
+    color: var(--color-ink-3);
   }
   /* Press feedback while the card's link is held down. */
   .card:has(.card-link:active) {

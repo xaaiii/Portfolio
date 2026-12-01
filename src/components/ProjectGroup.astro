@@ -1,0 +1,328 @@
+---
+// One project category as its own full-width "chapter".
+// Desktop + motion allowed: the band pins while its cards slide sideways as you
+// scroll down (only when the cards are wider than the screen). An amber line
+// fills with progress and the big outlined number drifts for depth.
+// Phones: a normal swipeable row. Reduced motion on desktop: a plain grid.
+import type { Project } from '../lib/projects';
+import ProjectCard from './ProjectCard.astro';
+
+interface Props {
+  id: string;
+  label: string;
+  items: Project[];
+  index: number; // 1-based
+  total: number;
+  theme: 'night' | 'paper' | 'amber';
+}
+const { id, label, items, index, total, theme } = Astro.props;
+const num = String(index).padStart(2, '0');
+const of = String(total).padStart(2, '0');
+// Only groups with more cards than fit across the screen slide sideways.
+const rail = items.length > 3;
+---
+
+<section
+  class:list={['group', `theme-${theme}`, rail ? 'is-rail' : 'is-grid', { 'on-night': theme === 'night' }]}
+  aria-labelledby={`group-${id}`}
+  data-group
+>
+  <div class="group-sticky">
+    <div class="mx-auto w-full max-w-6xl px-4 sm:px-6">
+      <div class="group-head">
+        <span class="ghost-num" aria-hidden="true" data-ghost>{num}</span>
+        <p class="label relative">Chapter <span class="chapter-num">{num}</span> / {of}</p>
+        <div class="relative mt-3 flex items-end justify-between gap-4">
+          <h3 id={`group-${id}`} class="text-[clamp(2rem,4.6vw,3.5rem)] font-semibold leading-[1] tracking-[-0.035em]">
+            {label}
+          </h3>
+          <p class="label shrink-0 whitespace-nowrap pb-1.5">
+            {String(items.length).padStart(2, '0')} {items.length === 1 ? 'project' : 'projects'}
+          </p>
+        </div>
+        <div class="progress" aria-hidden="true"><span data-progress></span></div>
+      </div>
+    </div>
+
+    <div class="viewport" data-viewport>
+      <ul class="track" data-track>
+        {
+          items.map((p) => (
+            <li class="slot">
+              <ProjectCard project={p} />
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Shared by every group on the page (Astro bundles this once).
+  const groups = [...document.querySelectorAll<HTMLElement>('[data-group]')];
+  const canPin = matchMedia('(min-width: 1024px) and (hover: hover) and (prefers-reduced-motion: no-preference)');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+  type G = {
+    el: HTMLElement;
+    viewport: HTMLElement;
+    track: HTMLElement;
+    bar: HTMLElement | null;
+    ghost: HTMLElement | null;
+    distance: number;
+  };
+  const state: G[] = groups.map((el) => ({
+    el,
+    viewport: el.querySelector<HTMLElement>('[data-viewport]')!,
+    track: el.querySelector<HTMLElement>('[data-track]')!,
+    bar: el.querySelector<HTMLElement>('[data-progress]'),
+    ghost: el.querySelector<HTMLElement>('[data-ghost]'),
+    distance: 0,
+  }));
+
+  const clamp = (v: number) => Math.min(1, Math.max(0, v));
+
+  function measure() {
+    for (const g of state) {
+      g.el.removeAttribute('data-pinned');
+      g.el.style.height = '';
+      g.track.style.transform = '';
+      if (!canPin.matches || !g.el.classList.contains('is-rail')) continue;
+      const distance = g.track.scrollWidth - g.viewport.clientWidth;
+      g.distance = distance;
+      // Only pin when there is something to slide; short groups stay put.
+      if (distance > 40) {
+        g.el.setAttribute('data-pinned', '');
+        g.el.style.height = `${innerHeight + distance}px`;
+      }
+    }
+    update();
+  }
+
+  let frame = 0;
+  function update() {
+    frame = 0;
+    for (const g of state) {
+      const r = g.el.getBoundingClientRect();
+      let t: number;
+      if (g.el.hasAttribute('data-pinned')) {
+        t = clamp(-r.top / g.distance);
+        g.track.style.transform = `translate3d(${(-t * g.distance).toFixed(1)}px, 0, 0)`;
+      } else if (canPin.matches || reduce.matches) {
+        // Not sliding: progress simply follows the band across the screen.
+        t = clamp((innerHeight - r.top) / (innerHeight + r.height));
+      } else {
+        // Phone row: progress follows the swipe position.
+        const max = g.viewport.scrollWidth - g.viewport.clientWidth;
+        t = max > 0 ? g.viewport.scrollLeft / max : 1;
+      }
+      if (g.bar) g.bar.style.transform = `scaleX(${t.toFixed(4)})`;
+      if (g.ghost && !reduce.matches) {
+        // Drifts slower than the page: depth without moving any content.
+        const drift = clamp((innerHeight - r.top) / (innerHeight + Math.min(r.height, innerHeight * 2)));
+        g.ghost.style.transform = `translate3d(${(-drift * 80).toFixed(1)}px, ${((0.5 - drift) * 60).toFixed(1)}px, 0)`;
+      } else if (g.ghost) {
+        g.ghost.style.transform = '';
+      }
+    }
+  }
+  const onScroll = () => {
+    if (!frame) frame = requestAnimationFrame(update);
+  };
+
+  addEventListener('scroll', onScroll, { passive: true });
+  state.forEach((g) => g.viewport.addEventListener('scroll', onScroll, { passive: true }));
+  addEventListener('resize', () => requestAnimationFrame(measure));
+  canPin.addEventListener('change', measure);
+  reduce.addEventListener('change', measure);
+  // Fonts and images can change card widths; measure again once they settle.
+  addEventListener('load', measure);
+  document.fonts?.ready.then(measure);
+  measure();
+
+  // Keyboard: tabbing to a card that is off to the side scrolls the page to
+  // the point where the sliding row shows it.
+  state.forEach((g) => {
+    g.track.addEventListener('focusin', (e) => {
+      if (!g.el.hasAttribute('data-pinned')) return;
+      const slot = (e.target as HTMLElement).closest<HTMLElement>('.slot');
+      if (!slot) return;
+      const pad = 24;
+      const want = clamp((slot.offsetLeft - pad) / g.distance);
+      const top = g.el.getBoundingClientRect().top + scrollY;
+      scrollTo({ top: top + want * g.distance, behavior: 'instant' });
+      g.viewport.scrollLeft = 0; // focus must not scroll the clipped row itself
+    });
+  });
+</script>
+
+<style>
+  .group {
+    position: relative;
+    padding: 6rem 0;
+    overflow: clip;
+  }
+  .theme-night {
+    background-color: var(--color-night);
+    color: var(--color-snow);
+    background-image:
+      linear-gradient(to right, rgb(244 242 238 / 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(244 242 238 / 0.045) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  .theme-night .ghost-num {
+    --ghost: var(--color-snow);
+  }
+  .theme-paper {
+    background: var(--color-paper);
+    color: var(--color-ink);
+  }
+  .theme-amber {
+    background: #f6e2c3;
+    color: var(--color-ink);
+  }
+  .theme-amber .label {
+    color: #5c4a30;
+  }
+
+  .group-head {
+    position: relative;
+    padding-bottom: 2rem;
+  }
+  .ghost-num {
+    position: absolute;
+    right: 7rem;
+    top: -2.25rem;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(8rem, 20vw, 16rem);
+    line-height: 1;
+    letter-spacing: -0.06em;
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--ghost, var(--color-ink));
+    opacity: 0.16;
+    pointer-events: none;
+    user-select: none;
+    will-change: transform;
+  }
+  .chapter-num {
+    display: inline-block;
+    padding: 0.1rem 0.35rem;
+    border-radius: 3px;
+    background: var(--color-accent);
+    color: var(--color-ink);
+  }
+  .progress {
+    position: relative;
+    margin-top: 1rem;
+    height: 2px;
+  }
+  /* Faint full-width rail behind the amber fill. */
+  .progress::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    opacity: 0.18;
+  }
+  .progress span {
+    position: absolute;
+    inset: 0;
+    background: var(--color-accent);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+  .theme-amber .progress span {
+    background: var(--color-ink);
+  }
+
+  /* Default (phones, no JS): a swipeable row that snaps card by card. */
+  .viewport {
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    padding-bottom: 0.5rem;
+  }
+  .viewport::-webkit-scrollbar {
+    display: none;
+  }
+  .track {
+    display: flex;
+    gap: 1.25rem;
+    width: max-content;
+    padding-inline: max(1rem, calc((100vw - 72rem) / 2 + 1.5rem));
+  }
+  .slot {
+    width: min(82vw, 22.5rem);
+    flex: none;
+    scroll-snap-align: center;
+  }
+  @media (min-width: 640px) {
+    .slot {
+      scroll-snap-align: start;
+      scroll-margin-inline: 1.5rem;
+    }
+  }
+
+  /* Desktop: short groups, and every group under reduced motion, are a plain grid. */
+  @media (min-width: 1024px) {
+    .is-grid .viewport {
+      overflow: visible;
+    }
+    .is-grid .track {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      width: auto;
+      max-width: 72rem;
+      margin-inline: auto;
+      padding-inline: 1.5rem;
+    }
+    .is-grid .slot {
+      width: auto;
+    }
+  }
+  @media (min-width: 1024px) and (prefers-reduced-motion: reduce) {
+    .viewport {
+      overflow: visible;
+    }
+    .track {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      width: auto;
+      max-width: 72rem;
+      margin-inline: auto;
+      padding-inline: 1.5rem;
+    }
+    .slot {
+      width: auto;
+    }
+  }
+
+  /* Desktop, motion allowed, JS measured that the row is wider than the screen. */
+  .group[data-pinned] {
+    padding: 0;
+  }
+  .group[data-pinned] .group-sticky {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-top: 4.5rem; /* clears the floating nav */
+  }
+  .group[data-pinned] .viewport {
+    overflow: hidden;
+    scroll-snap-type: none;
+  }
+  .group[data-pinned] .track {
+    will-change: transform;
+  }
+  @media (max-height: 820px) {
+    .group[data-pinned] .slot {
+      width: 19rem;
+    }
+  }
+</style>

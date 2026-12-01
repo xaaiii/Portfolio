@@ -4,7 +4,8 @@ import Hero from '../components/Hero.astro';
 import Statement from '../components/Statement.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import FeaturedProject from '../components/FeaturedProject.astro';
-import ProjectCard from '../components/ProjectCard.astro';
+import ProjectGroup from '../components/ProjectGroup.astro';
+import ToolsStrip from '../components/ToolsStrip.astro';
 import Experience from '../components/Experience.astro';
 import About from '../components/About.astro';
 import Contact from '../components/Contact.astro';
@@ -13,6 +14,8 @@ import { getProjects, groupByCategory } from '../lib/projects';
 const projects = await getProjects();
 const featured = projects.find((p) => p.data.featured);
 const groups = groupByCategory(projects);
+// Each category gets its own band so the page changes as you scroll.
+const themes = ['night', 'paper', 'amber', 'night'] as const;
 ---
 
 <Base>
@@ -26,34 +29,29 @@ const groups = groupByCategory(projects);
   <div id="projects">
     {featured && <FeaturedProject project={featured} />}
 
-    <section aria-labelledby="projects-title" class="bg-paper">
-      <div class="mx-auto max-w-6xl px-4 py-24 sm:px-6 sm:py-32">
-        <SectionHeading index="01" label="Projects" title="More things I’ve designed and built" id="projects-title" />
-
-        <div class="space-y-20 sm:space-y-24">
-          {
-            groups.map((group) => (
-              <section aria-labelledby={`group-${group.key}`}>
-                <div class="mb-6 flex items-end justify-between gap-4 border-b-2 border-ink pb-3">
-                  <h3 id={`group-${group.key}`} class="text-[clamp(1.6rem,3vw,2.25rem)] font-semibold">
-                    {group.label}
-                  </h3>
-                  <p class="label pb-1">
-                    {String(group.items.length).padStart(2, '0')} {group.items.length === 1 ? 'project' : 'projects'}
-                  </p>
-                </div>
-                <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                  {group.items.map((p) => (
-                    <ProjectCard project={p} />
-                  ))}
-                </div>
-              </section>
-            ))
-          }
+    <section aria-labelledby="projects-title">
+      <div class="bg-paper">
+        <div class="mx-auto max-w-6xl px-4 pb-4 pt-24 sm:px-6 sm:pt-32">
+          <SectionHeading index="01" label="Projects" title="More things I’ve designed and built" id="projects-title" />
         </div>
       </div>
+
+      {
+        groups.map((group, i) => (
+          <ProjectGroup
+            id={group.key}
+            label={group.label}
+            items={group.items}
+            index={i + 1}
+            total={groups.length}
+            theme={themes[i % themes.length]}
+          />
+        ))
+      }
     </section>
   </div>
+
+  <ToolsStrip />
 
   <Experience />
   <About />

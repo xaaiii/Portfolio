@@ -1,0 +1,198 @@
+---
+// A slow, continuous strip of the tools used across the projects.
+// Slows on hover, has a pause button, and stands still under reduced motion.
+// Screen readers get the list once; the duplicate copy that makes the loop
+// seamless is hidden from them.
+const tools = [
+  'ESP32',
+  'Arduino',
+  'Raspberry Pi Pico',
+  'MATLAB',
+  'Robotics Toolbox',
+  'Autodesk Inventor',
+  'AutoCAD',
+  'ANSYS',
+  'C / C++',
+  'Arduino Cloud',
+  'Technical drawing',
+  '3D printing',
+  'Laser cutting',
+  'Soldering',
+];
+---
+
+<section class="strip" aria-label="Tools I work with" data-strip>
+  <div class="strip-mask">
+    <div class="strip-run" data-run>
+      <ul class="strip-list">
+        {tools.map((t, i) => <li class:list={['item', { outline: i % 2 === 1 }]}>{t}</li>)}
+      </ul>
+      <ul class="strip-list" aria-hidden="true">
+        {tools.map((t, i) => <li class:list={['item', { outline: i % 2 === 1 }]}>{t}</li>)}
+      </ul>
+    </div>
+  </div>
+  <button type="button" class="strip-toggle" data-toggle aria-pressed="false">
+    <span class="sr-only" data-toggle-label>Pause the moving tools list</span>
+    <svg data-icon-pause aria-hidden="true" width="14" height="14" viewBox="0 0 14 14"><path d="M4 2.5v9M10 2.5v9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    <svg data-icon-play hidden aria-hidden="true" width="14" height="14" viewBox="0 0 14 14"><path d="M4 2.5 11 7l-7 4.5z" fill="currentColor"/></svg>
+  </button>
+</section>
+
+<script>
+  const strip = document.querySelector<HTMLElement>('[data-strip]');
+  const run = strip?.querySelector<HTMLElement>('[data-run]');
+  const toggle = strip?.querySelector<HTMLButtonElement>('[data-toggle]');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  let anim: Animation | null = null;
+  let paused = false;
+
+  function setup() {
+    anim?.cancel();
+    anim = null;
+    if (!strip || !run || !toggle) return;
+    toggle.hidden = reduce.matches;
+    if (reduce.matches) return;
+    // One full copy width per loop: the second copy lands exactly where the first began.
+    anim = run.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-50%)' }], {
+      duration: 60000,
+      iterations: Infinity,
+      easing: 'linear',
+    });
+    if (paused) anim.pause();
+  }
+
+  // Ease the speed down on hover and back up after, instead of snapping.
+  let target = 1;
+  let rate = 1;
+  let ramp = 0;
+  function approach() {
+    rate += (target - rate) * 0.12;
+    if (Math.abs(target - rate) < 0.01) rate = target;
+    if (anim) anim.playbackRate = rate;
+    ramp = rate === target ? 0 : requestAnimationFrame(approach);
+  }
+  function slowTo(v: number) {
+    target = v;
+    if (!ramp) ramp = requestAnimationFrame(approach);
+  }
+  strip?.addEventListener('pointerenter', (e) => {
+    if (e.pointerType === 'mouse') slowTo(0.25);
+  });
+  strip?.addEventListener('pointerleave', () => slowTo(1));
+
+  toggle?.addEventListener('click', () => {
+    paused = !paused;
+    if (paused) anim?.pause();
+    else anim?.play();
+    toggle.setAttribute('aria-pressed', String(paused));
+    toggle.querySelector('[data-toggle-label]')!.textContent = paused
+      ? 'Play the moving tools list'
+      : 'Pause the moving tools list';
+    toggle.querySelector<SVGElement>('[data-icon-pause]')!.toggleAttribute('hidden', paused);
+    toggle.querySelector<SVGElement>('[data-icon-play]')!.toggleAttribute('hidden', !paused);
+  });
+
+  setup();
+  reduce.addEventListener('change', setup);
+</script>
+
+<style>
+  .strip {
+    position: relative;
+    background: var(--color-accent);
+    color: var(--color-ink);
+    border-block: 2px solid var(--color-ink);
+    padding: 1.4rem 0;
+  }
+  .strip-mask {
+    overflow: hidden;
+  }
+  .strip-run {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+  }
+  .strip-list {
+    display: flex;
+    align-items: center;
+    flex: none;
+  }
+  .item {
+    display: flex;
+    align-items: center;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.75rem, 4vw, 3rem);
+    letter-spacing: -0.03em;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .item.outline {
+    color: transparent;
+    -webkit-text-stroke: 1.5px var(--color-ink);
+  }
+  /* A small square separator after every item, including the last, so the loop joins cleanly. */
+  .item::after {
+    content: '';
+    width: 0.6rem;
+    height: 0.6rem;
+    margin-inline: 1.75rem;
+    background: var(--color-ink);
+    border-radius: 2px;
+    -webkit-text-stroke: 0;
+  }
+  /* Fade the words out before they pass under the pause button. */
+  .strip::after {
+    content: '';
+    position: absolute;
+    inset: 0 0 0 auto;
+    width: 7rem;
+    background: linear-gradient(to right, rgb(242 165 65 / 0), var(--color-accent) 55%);
+    pointer-events: none;
+  }
+  .strip-toggle {
+    z-index: 1;
+    position: absolute;
+    right: 0.75rem;
+    top: 50%;
+    translate: 0 -50%;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 999px;
+    background: var(--color-ink);
+    color: var(--color-snow);
+    transition: transform 160ms var(--ease-out);
+  }
+  .strip-toggle:active {
+    transform: scale(0.94);
+  }
+
+  /* Reduced motion: the list simply wraps in place. */
+  @media (prefers-reduced-motion: reduce) {
+    .strip-run {
+      width: auto;
+      justify-content: center;
+    }
+    .strip-list[aria-hidden='true'] {
+      display: none;
+    }
+    .strip-list {
+      flex-wrap: wrap;
+      justify-content: center;
+      row-gap: 0.75rem;
+      padding-inline: 1rem;
+    }
+    .item {
+      font-size: clamp(1.25rem, 3vw, 1.75rem);
+    }
+    .item::after {
+      margin-inline: 1rem;
+    }
+    .strip-toggle:active {
+      transform: none;
+    }
+  }
+</style>
