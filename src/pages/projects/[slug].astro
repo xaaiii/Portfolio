@@ -80,7 +80,7 @@ const home = url('/');
 
     <section aria-label="Photo gallery" class="bg-paper">
       <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
-        <ul class="gallery">
+        <ul class:list={['gallery', { 'gallery-trio': images.length >= 3 && images.every((img) => img.video) }]}>
           {
             images.map((img, i) => (
               // A photo leads full width; videos are portrait, so they sit side by side instead.
@@ -114,7 +114,8 @@ const home = url('/');
     <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
       <div class="grid gap-10 md:grid-cols-12 md:gap-6">
         <p class="label hidden md:col-span-3 md:block md:pt-2">Write-up</p>
-        <div class="prose md:col-span-9">
+        <!-- min-w-0 lets wide tables scroll inside the column instead of widening the page on phones. -->
+        <div class="prose min-w-0 md:col-span-9">
           <Content />
         </div>
       </div>
@@ -287,6 +288,15 @@ const home = url('/');
     padding: 0;
     object-fit: cover;
     background: var(--color-night);
+  }
+  /* Three or more videos and no photos: one row of three, a little smaller. */
+  @media (min-width: 640px) {
+    .gallery-trio {
+      grid-template-columns: repeat(3, 1fr);
+    }
+    .gallery-trio .gallery-video :global(.media) {
+      max-height: 64vh;
+    }
   }
 
   .pager {

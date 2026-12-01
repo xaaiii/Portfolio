@@ -82,5 +82,3 @@ I took the project from idea to a working, battery-powered piece:
 - **Testing:** checked the sensor on an Uno, then measured pin and battery voltages with a multimeter to track down the faults above.
 - **Firmware tuning:** used the Serial Plotter to set the threshold, bloom speed and fade speed until the effect felt right.
 - **Fabrication:** printed the shell and plate on my FlashForge Adventurer 5M and assembled everything into the base.
-
-The firmware and the base STL were developed with AI assistance (Claude), working from my requirements and test results.
