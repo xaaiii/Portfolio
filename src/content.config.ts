@@ -6,6 +6,9 @@ const image = z.object({
   src: z.string(), // path under /public, e.g. "/projects/sumo-robot/cover.jpg"
   alt: z.string().min(1, 'Every image needs alt text'),
   caption: z.string().optional(),
+  // Optional .mp4 under /public. When set, it plays (muted, looping) in place
+  // of the image, and the image becomes its poster frame.
+  video: z.string().optional(),
 });
 
 const projects = defineCollection({

@@ -1,0 +1,96 @@
+---
+// A project image, or a video when one is given. Videos are muted and loop,
+// play only while at least a third of them is on screen, and pause when
+// scrolled away. The still image is the poster shown until the video plays.
+// Reduced motion: never autoplays; shows the still with play controls instead.
+import { url } from '../lib/site';
+
+interface Props {
+  src: string; // still image (also the video's poster)
+  alt: string;
+  video?: string;
+  controls?: boolean; // show play/pause controls (project page galleries)
+  eager?: boolean;
+  class?: string;
+}
+const { src, alt, video, controls = false, eager = false, class: className } = Astro.props;
+---
+
+{
+  video ? (
+    <video
+      class:list={['media', className]}
+      poster={url(src)}
+      muted
+      loop
+      playsinline
+      preload="metadata"
+      controls={controls}
+      data-autoplay
+      aria-label={alt}
+    >
+      <source src={url(video)} type="video/mp4" />
+    </video>
+  ) : (
+    <img
+      class:list={['media', className]}
+      src={url(src)}
+      alt={alt}
+      width="1600"
+      height="1200"
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+    />
+  )
+}
+
+<script>
+  // Shared by every video on the page (Astro bundles this once).
+  const videos = [...document.querySelectorAll<HTMLVideoElement>('video[data-autoplay]')];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const visible = new Set<HTMLVideoElement>();
+
+  function sync(v: HTMLVideoElement) {
+    if (!reduce.matches && visible.has(v)) {
+      v.play().catch(() => {
+        /* autoplay blocked: the poster stays, nothing breaks */
+      });
+    } else {
+      v.pause();
+    }
+  }
+
+  if (videos.length && 'IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          const v = e.target as HTMLVideoElement;
+          if (e.isIntersecting) visible.add(v);
+          else visible.delete(v);
+          sync(v);
+        }
+      },
+      { threshold: 0.33 },
+    );
+    videos.forEach((v) => io.observe(v));
+  }
+
+  function applyMotionPreference() {
+    for (const v of videos) {
+      // With reduced motion, give every video controls so it can still be watched on request.
+      if (reduce.matches) v.controls = true;
+      sync(v);
+    }
+  }
+  reduce.addEventListener('change', applyMotionPreference);
+  applyMotionPreference();
+</script>
+
+<style>
+  .media {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+</style>

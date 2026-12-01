@@ -2,6 +2,7 @@
 import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Text from '../../components/Text.astro';
+import Media from '../../components/Media.astro';
 import { getProjects, type Project } from '../../lib/projects';
 import { categories, url } from '../../lib/site';
 
@@ -82,18 +83,19 @@ const home = url('/');
         <ul class="gallery">
           {
             images.map((img, i) => (
-              <li class={i === 0 ? 'gallery-lead' : ''}>
+              // A photo leads full width; videos are portrait, so they sit side by side instead.
+              <li class={i === 0 && !img.video ? 'gallery-lead' : ''}>
                 <figure>
-                  <a href={url(img.src)} class="gallery-link" aria-label={`Open full-size image ${i + 1} of ${images.length}`}>
-                    <img
-                      src={url(img.src)}
-                      alt={img.alt}
-                      width="1600"
-                      height="1200"
-                      loading={i === 0 ? 'eager' : 'lazy'}
-                      decoding="async"
-                    />
-                  </a>
+                  {img.video ? (
+                    // Videos play in place, with controls to pause or go full screen.
+                    <div class="gallery-link gallery-video">
+                      <Media src={img.src} alt={img.alt} video={img.video} controls />
+                    </div>
+                  ) : (
+                    <a href={url(img.src)} class="gallery-link" aria-label={`Open full-size image ${i + 1} of ${images.length}`}>
+                      <Media src={img.src} alt={img.alt} eager={i === 0} />
+                    </a>
+                  )}
                   {img.caption && <figcaption class="label mt-2 normal-case tracking-normal">{img.caption}</figcaption>}
                 </figure>
               </li>
@@ -190,15 +192,24 @@ const home = url('/');
   }
   /* Show every image whole (photos, CAD, schematics, plots) inside a
      consistent frame, instead of cropping diagrams or zooming into photos. */
-  .gallery-link img {
+  .gallery-link :global(.media) {
     width: 100%;
+    height: auto;
     aspect-ratio: 4 / 3;
     object-fit: contain;
     padding: 0.75rem;
   }
-  .gallery-lead .gallery-link img {
+  .gallery-lead .gallery-link :global(.media) {
     aspect-ratio: 16 / 9;
     max-height: 78vh;
+  }
+  /* Phone videos are portrait: give them a tall frame, filled edge to edge. */
+  .gallery-video :global(.media) {
+    aspect-ratio: 9 / 16;
+    max-height: 72vh;
+    padding: 0;
+    object-fit: cover;
+    background: var(--color-night);
   }
 
   .pager {
