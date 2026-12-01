@@ -1,0 +1,111 @@
+---
+import '@fontsource-variable/space-grotesk';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { profile } from '../data/profile';
+import { url } from '../lib/site';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = `${profile.name} · Mechanical Engineering, Robotics & Embedded`,
+  description = profile.pitch,
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#F4F2EE" />
+    <link rel="icon" type="image/svg+xml" href={url('/favicon.svg')} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <!-- Enables JS-only reveal states; without JS everything is visible. -->
+    <script is:inline>document.documentElement.classList.add('js');</script>
+  </head>
+  <body class="min-h-dvh flex flex-col">
+    <a
+      href="#main"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 btn btn-primary"
+    >
+      Skip to content
+    </a>
+    <Header />
+    <main id="main" class="flex-1">
+      <slot />
+    </main>
+    <Footer />
+
+    <script>
+      // In-page links glide to their section instead of jumping. Duration grows
+      // with distance (clamped), eased in-out like on-screen movement, and any
+      // wheel/touch/key input from the visitor cancels it immediately.
+      // Reduced motion: a plain jump, as the visitor asked.
+      const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+      const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+      let glide = 0;
+
+      function cancelGlide() {
+        if (glide) cancelAnimationFrame(glide);
+        glide = 0;
+      }
+      ['wheel', 'touchstart', 'keydown'].forEach((e) =>
+        addEventListener(e, cancelGlide, { passive: true }),
+      );
+
+      document.addEventListener('click', (e) => {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        const a = (e.target as Element).closest<HTMLAnchorElement>('a[href*="#"]');
+        if (!a || a.origin !== location.origin || a.pathname !== location.pathname || !a.hash) return;
+        const target = document.getElementById(decodeURIComponent(a.hash.slice(1)));
+        if (!target) return;
+        e.preventDefault();
+
+        const pad = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+        const to = Math.max(0, target.getBoundingClientRect().top + scrollY - pad);
+        const from = scrollY;
+        const dist = to - from;
+        history.pushState(null, '', a.hash);
+        cancelGlide();
+
+        const done = () => {
+          // Move keyboard focus to the section without a second jump.
+          if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+          target.focus({ preventScroll: true });
+        };
+
+        if (reduceMotion.matches || Math.abs(dist) < 2) {
+          scrollTo({ top: to, behavior: 'instant' });
+          done();
+          return;
+        }
+        const duration = Math.min(1100, Math.max(450, Math.abs(dist) * 0.18));
+        const start = performance.now();
+        const step = (now: number) => {
+          const t = Math.min(1, (now - start) / duration);
+          scrollTo({ top: from + dist * easeInOut(t), behavior: 'instant' });
+          if (t < 1) glide = requestAnimationFrame(step);
+          else {
+            glide = 0;
+            done();
+          }
+        };
+        glide = requestAnimationFrame(step);
+      });
+
+      // iOS Safari only applies :active (our press feedback) when a touch listener exists.
+      document.addEventListener('touchstart', () => {}, { passive: true });
+    </script>
+  </body>
+</html>

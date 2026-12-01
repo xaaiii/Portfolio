@@ -1,0 +1,10 @@
+---
+// Renders a frontmatter string, highlighting any "[ADD: ...]" placeholders.
+interface Props {
+  value: string;
+}
+const { value } = Astro.props;
+const parts = value.split(/(\[ADD:[^\]]*\])/g).filter(Boolean);
+---
+
+{parts.map((p) => (p.startsWith('[ADD:') ? <mark class="todo">{p}</mark> : p))}

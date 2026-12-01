@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import Statement from '../components/Statement.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import FeaturedProject from '../components/FeaturedProject.astro';
+import ProjectCard from '../components/ProjectCard.astro';
+import Experience from '../components/Experience.astro';
+import About from '../components/About.astro';
+import Contact from '../components/Contact.astro';
+import { getProjects, groupByCategory } from '../lib/projects';
+
+const projects = await getProjects();
+const featured = projects.find((p) => p.data.featured);
+const groups = groupByCategory(projects);
+---
+
+<Base>
+  <Hero />
+
+  <Statement
+    text="Most of what I build sits where mechanics meets electronics: robots, small ESP32 gadgets, and the 3D-printed parts that hold them together."
+    accentWords={['robots,', 'ESP32', '3D-printed']}
+  />
+
+  <div id="projects">
+    {featured && <FeaturedProject project={featured} />}
+
+    <section aria-labelledby="projects-title" class="bg-paper">
+      <div class="mx-auto max-w-6xl px-4 py-24 sm:px-6 sm:py-32">
+        <SectionHeading index="01" label="Projects" title="More things I’ve designed and built" id="projects-title" />
+
+        <div class="space-y-20 sm:space-y-24">
+          {
+            groups.map((group) => (
+              <section aria-labelledby={`group-${group.key}`}>
+                <div class="mb-6 flex items-end justify-between gap-4 border-b-2 border-ink pb-3">
+                  <h3 id={`group-${group.key}`} class="text-[clamp(1.6rem,3vw,2.25rem)] font-semibold">
+                    {group.label}
+                  </h3>
+                  <p class="label pb-1">
+                    {String(group.items.length).padStart(2, '0')} {group.items.length === 1 ? 'project' : 'projects'}
+                  </p>
+                </div>
+                <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                  {group.items.map((p) => (
+                    <ProjectCard project={p} />
+                  ))}
+                </div>
+              </section>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <Experience />
+  <About />
+  <Contact />
+</Base>

@@ -1,0 +1,231 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Text from '../../components/Text.astro';
+import { getProjects, type Project } from '../../lib/projects';
+import { categories, url } from '../../lib/site';
+
+export async function getStaticPaths() {
+  const projects = await getProjects();
+  return projects.map((project, i) => ({
+    params: { slug: project.id },
+    props: {
+      project,
+      prev: projects[i - 1] ?? null,
+      next: projects[i + 1] ?? null,
+    },
+  }));
+}
+
+interface Props {
+  project: Project;
+  prev: Project | null;
+  next: Project | null;
+}
+
+const { project, prev, next } = Astro.props;
+const { data } = project;
+const { Content } = await render(project);
+const images = [data.cover, ...data.gallery];
+const facts = [
+  { k: 'My role', v: data.role },
+  { k: 'Context', v: data.context },
+  { k: 'Team', v: data.team === 'Team' ? 'Team project' : 'Solo' },
+  { k: 'Status', v: data.status },
+  // Skip a fact that just repeats another (e.g. role and context both "Personal build").
+].filter((f, i, all) => all.findIndex((o) => o.v === f.v) === i);
+const home = url('/');
+---
+
+<Base title={`${data.title} · Zirel Jed M. Manguiat`} description={data.summary.replace(/\[ADD:[^\]]*\]/g, '').trim()}>
+  <article>
+    <header class="on-night bg-night text-snow">
+      <div class="mx-auto max-w-6xl px-4 pb-14 pt-24 sm:px-6 sm:pb-20 sm:pt-28">
+        <a href={`${home}#projects`} class="back-link">
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M12 7H2m0 0 4-4M2 7l4 4" stroke="currentColor" stroke-width="1.6"/></svg>
+          All projects
+        </a>
+
+        <p class="label mt-10">{project.code} · {categories[data.category].label}</p>
+        <h1 class="enter mt-4 max-w-[18ch] text-[clamp(2.5rem,7vw,5.5rem)] font-semibold leading-[0.98] tracking-[-0.04em]" style="--y: 10px; --dur: 480ms">
+          {data.title}
+        </h1>
+        <p class="mt-6 max-w-[60ch] text-lg text-snow-2 sm:text-xl">
+          <Text value={data.summary} />
+        </p>
+
+        <dl class="mt-12 grid border-t border-rule-strong sm:grid-cols-2 lg:grid-cols-4">
+          {
+            facts.map((f) => (
+              <div class="border-b border-rule py-3 sm:pr-6 lg:border-b-0">
+                <dt class="label">{f.k}</dt>
+                <dd class="mt-1 text-[0.9375rem] text-snow"><Text value={f.v} /></dd>
+              </div>
+            ))
+          }
+        </dl>
+        {
+          data.tech.length > 0 && (
+            <div class="mt-6">
+              <h2 class="label">Tech used</h2>
+              <ul class="mt-3 flex flex-wrap gap-1.5">
+                {data.tech.map((t) => <li class="tag tag-night"><Text value={t} /></li>)}
+              </ul>
+            </div>
+          )
+        }
+      </div>
+    </header>
+
+    <section aria-label="Photo gallery" class="bg-paper">
+      <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+        <ul class="gallery">
+          {
+            images.map((img, i) => (
+              <li class={i === 0 ? 'gallery-lead' : ''}>
+                <figure>
+                  <a href={url(img.src)} class="gallery-link" aria-label={`Open full-size image ${i + 1} of ${images.length}`}>
+                    <img
+                      src={url(img.src)}
+                      alt={img.alt}
+                      width="1600"
+                      height="1200"
+                      loading={i === 0 ? 'eager' : 'lazy'}
+                      decoding="async"
+                    />
+                  </a>
+                  {img.caption && <figcaption class="label mt-2 normal-case tracking-normal">{img.caption}</figcaption>}
+                </figure>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+      <div class="grid gap-10 md:grid-cols-12 md:gap-6">
+        <p class="label hidden md:col-span-3 md:block md:pt-2">Write-up</p>
+        <div class="prose md:col-span-9">
+          <Content />
+        </div>
+      </div>
+    </div>
+
+    <nav aria-label="More projects" class="border-t border-line">
+      <div class="mx-auto grid max-w-6xl gap-px px-4 sm:grid-cols-2 sm:px-6">
+        {
+          prev ? (
+            <a href={url(`/projects/${prev.id}/`)} class="pager">
+              <span class="label">← Previous</span>
+              <span class="pager-title">{prev.data.title}</span>
+            </a>
+          ) : <span />
+        }
+        {
+          next && (
+            <a href={url(`/projects/${next.id}/`)} class="pager sm:text-right">
+              <span class="label">Next →</span>
+              <span class="pager-title">{next.data.title}</span>
+            </a>
+          )
+        }
+      </div>
+    </nav>
+  </article>
+</Base>
+
+<style>
+  .tag-night {
+    background: var(--color-night-2);
+    border-color: var(--color-rule);
+    color: var(--color-snow-2);
+  }
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    color: var(--color-snow-2);
+    transition: color 160ms ease;
+  }
+  .back-link svg {
+    transition: transform 200ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .back-link:hover {
+      color: var(--color-snow);
+    }
+    .back-link:hover svg {
+      transform: translateX(-3px);
+    }
+  }
+
+  .gallery {
+    display: grid;
+    gap: 1rem;
+  }
+  @media (min-width: 640px) {
+    .gallery {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .gallery-lead {
+      grid-column: 1 / -1;
+    }
+  }
+  .gallery-link {
+    display: block;
+    overflow: hidden;
+    border-radius: 8px;
+    border: 1px solid var(--color-line);
+    background: var(--color-sunk);
+    transition: transform 160ms var(--ease-out);
+  }
+  .gallery-link:active {
+    transform: scale(0.99);
+  }
+  /* Show every image whole (photos, CAD, schematics, plots) inside a
+     consistent frame, instead of cropping diagrams or zooming into photos. */
+  .gallery-link img {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: contain;
+    padding: 0.75rem;
+  }
+  .gallery-lead .gallery-link img {
+    aspect-ratio: 16 / 9;
+    max-height: 78vh;
+  }
+
+  .pager {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 1.75rem 0;
+    transition: color 160ms ease;
+  }
+  .pager-title {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .pager:hover .pager-title {
+      text-decoration: underline;
+      text-decoration-color: var(--color-accent);
+      text-decoration-thickness: 2px;
+      text-underline-offset: 5px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .gallery-link:active,
+    .back-link:hover svg {
+      transform: none;
+    }
+  }
+</style>

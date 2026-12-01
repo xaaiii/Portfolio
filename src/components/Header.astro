@@ -1,0 +1,175 @@
+---
+import { profile } from '../data/profile';
+import { url } from '../lib/site';
+
+const home = url('/');
+const links = [
+  { id: 'projects', label: 'Projects', mobile: true },
+  { id: 'experience', label: 'Experience', mobile: false },
+  { id: 'about', label: 'About', mobile: false },
+  { id: 'contact', label: 'Contact', mobile: true },
+];
+---
+
+<header class="site-header">
+  <div class="pill">
+    <a href={home} class="brand" aria-label={`${profile.name}, back to top`}>
+      <span aria-hidden="true" class="brand-mark"></span>
+      <span>{profile.name}</span>
+    </a>
+    <nav aria-label="Primary" class="relative">
+      <ul class="flex items-center">
+        {
+          links.map((l) => (
+            <li class={l.mobile ? '' : 'hidden md:block'}>
+              <a href={`${home}#${l.id}`} class="nav-link" data-nav={l.id}>
+                {l.label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <span class="nav-indicator" aria-hidden="true"></span>
+    </nav>
+  </div>
+</header>
+
+<script>
+  // Scrollspy: slide the amber indicator under the section you're reading,
+  // and mark that link aria-current. One observer; transform-only motion.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-nav]')];
+  const indicator = document.querySelector<HTMLElement>('.nav-indicator');
+  const nav = indicator?.parentElement;
+  const sections = links
+    .map((l) => document.getElementById(l.dataset.nav!))
+    .filter((s): s is HTMLElement => !!s);
+
+  function moveTo(id: string | null) {
+    if (!indicator || !nav) return;
+    const link = links.find((l) => l.dataset.nav === id && l.offsetParent !== null);
+    links.forEach((l) => l.removeAttribute('aria-current'));
+    if (!link) {
+      indicator.style.opacity = '0';
+      return;
+    }
+    link.setAttribute('aria-current', 'true');
+    const n = nav.getBoundingClientRect();
+    const r = link.getBoundingClientRect();
+    indicator.style.opacity = '1';
+    // A 1px bar scaled to the link's width: transform only, no layout work.
+    indicator.style.transform = `translateX(${r.left - n.left + 10}px) scaleX(${r.width - 20})`;
+  }
+
+  if (sections.length && 'IntersectionObserver' in window) {
+    const visible = new Map<string, number>();
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) visible.set(e.target.id, e.isIntersecting ? e.intersectionRatio : 0);
+        let best: string | null = null;
+        let bestRatio = 0;
+        visible.forEach((ratio, id) => {
+          if (ratio > bestRatio) {
+            best = id;
+            bestRatio = ratio;
+          }
+        });
+        moveTo(best);
+      },
+      { rootMargin: '-45% 0px -45% 0px', threshold: [0, 0.01, 1] },
+    );
+    sections.forEach((s) => io.observe(s));
+    addEventListener('resize', () => moveTo(links.find((l) => l.hasAttribute('aria-current'))?.dataset.nav ?? null));
+  }
+</script>
+
+<style>
+  .site-header {
+    position: fixed;
+    inset: 0.75rem 0 auto;
+    z-index: 40;
+    display: flex;
+    justify-content: center;
+    padding: 0 0.75rem;
+    pointer-events: none;
+  }
+  .pill {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    width: min(100%, 68rem);
+    height: 3.5rem;
+    padding: 0 0.5rem 0 1.1rem;
+    border-radius: 999px;
+    background: rgb(22 24 29 / 0.9);
+    border: 1px solid rgb(244 242 238 / 0.1);
+    color: var(--color-snow);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.45);
+  }
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.75rem;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1rem;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .brand-mark {
+    width: 0.6rem;
+    height: 0.6rem;
+    background: var(--color-accent);
+    border-radius: 2px;
+  }
+  @media (max-width: 520px) {
+    .brand {
+      font-size: 0.875rem;
+    }
+    .pill {
+      padding-left: 0.9rem;
+    }
+  }
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0 0.7rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--color-snow-2);
+    transition: color 160ms ease;
+  }
+  .nav-link[aria-current] {
+    color: var(--color-snow);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .nav-link:hover {
+      color: var(--color-snow);
+    }
+  }
+  .nav-indicator {
+    position: absolute;
+    left: 0;
+    bottom: 0.45rem;
+    height: 2px;
+    width: 1px;
+    transform-origin: 0 50%;
+    background: var(--color-accent);
+    opacity: 0;
+    transition:
+      transform 320ms var(--ease-in-out),
+      opacity 200ms ease;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .nav-indicator {
+      transition: opacity 200ms ease;
+    }
+  }
+</style>

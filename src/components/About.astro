@@ -1,0 +1,54 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import Text from './Text.astro';
+import { profile, skills } from '../data/profile';
+---
+
+<section aria-labelledby="about-title" id="about" class="bg-paper">
+  <div class="mx-auto max-w-6xl px-4 py-24 sm:px-6 sm:py-32">
+    <SectionHeading index="03" label="About" title="Mechanics, electronics, and the parts in between" id="about-title" />
+
+    <div class="grid gap-12 md:grid-cols-12 md:gap-6">
+      <div class="space-y-5 text-lg text-ink-2 md:col-span-7 md:col-start-4">
+        {profile.about.map((p) => <p><Text value={p} /></p>)}
+      </div>
+    </div>
+
+    <div class="mt-20 grid gap-6 md:grid-cols-12">
+      <h3 class="label md:col-span-3 md:pt-1">Skills</h3>
+      <div class="grid gap-4 sm:grid-cols-2 md:col-span-9">
+        {
+          skills.map((group, i) => (
+            <div class:list={['skill', { 'skill-lead': i === 0 }]}>
+              <h4 class="font-display text-xl font-semibold">{group.title}</h4>
+              <ul class="mt-4 space-y-2 text-[0.9375rem]">
+                {group.items.map((s) => (
+                  <li><Text value={s} /></li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .skill {
+    padding: 1.5rem;
+    border-radius: 14px;
+    background: var(--color-card);
+    border: 1px solid var(--color-line);
+    color: var(--color-ink-2);
+  }
+  .skill h4 {
+    color: var(--color-ink);
+  }
+  /* One amber field to break the paper: the first skill group. */
+  .skill-lead {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-ink);
+  }
+</style>

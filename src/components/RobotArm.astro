@@ -1,0 +1,232 @@
+---
+// A 3-joint arm drawn like a drafting sheet. Its lines draw in once on load;
+// after that its joints follow the scroll as the hero leaves the screen, with
+// a live joint-angle readout. Decorative: hidden from assistive tech.
+---
+
+<figure class="arm" aria-hidden="true" data-arm>
+  <svg viewBox="0 0 640 620" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- ground -->
+    <path class="ln" pathLength="1" d="M40 580H610" />
+    <g class="hatch">
+      {Array.from({ length: 28 }, (_, i) => <path d={`M${52 + i * 20} 580l-12 14`} />)}
+    </g>
+
+    <!-- planned path of the gripper, start pose to end pose -->
+    <path class="traj" d="M263 155 C 360 80, 480 170, 503 363" />
+    <circle class="traj-dot" cx="503" cy="363" r="4" />
+
+    <!-- base and turret -->
+    <rect class="ln body" pathLength="1" x="140" y="556" width="220" height="24" rx="4" />
+    <rect class="ln body" pathLength="1" x="195" y="500" width="110" height="56" rx="10" />
+    <path class="dim" d="M140 600v12M360 600v12M140 606h220" />
+    <text class="dim-t" x="250" y="602" text-anchor="middle">220</text>
+
+    <!-- J1: shoulder at (250,500) -->
+    <g data-joint="1" transform="rotate(-6 250 500)">
+      <rect class="ln body" pathLength="1" x="228" y="288" width="44" height="234" rx="22" />
+      <path class="axis" d="M250 500V310" />
+
+      <!-- J2: elbow at (250,310) -->
+      <g data-joint="2" transform="rotate(18 250 310)">
+        <rect class="ln body" pathLength="1" x="234" y="134" width="32" height="192" rx="16" />
+        <path class="axis" d="M250 310V150" />
+
+        <!-- J3: wrist at (250,150) -->
+        <g data-joint="3" transform="rotate(-12 250 150)">
+          <rect class="ln body" pathLength="1" x="236" y="118" width="28" height="18" rx="3" />
+          <path class="ln" pathLength="1" d="M241 118V88h6M259 118V88h-6" />
+          <circle class="ln body" pathLength="1" cx="250" cy="150" r="13" />
+          <circle class="pin" cx="250" cy="150" r="3.5" />
+        </g>
+
+        <circle class="ln body" pathLength="1" cx="250" cy="310" r="21" />
+        <circle class="pin" cx="250" cy="310" r="5" />
+      </g>
+
+      <circle class="ln body" pathLength="1" cx="250" cy="500" r="26" />
+      <circle class="pin" cx="250" cy="500" r="6" />
+    </g>
+  </svg>
+
+  <figcaption class="readout">
+    <span><b>J1</b> <output data-read="1">−6.0°</output></span>
+    <span><b>J2</b> <output data-read="2">+18.0°</output></span>
+    <span><b>J3</b> <output data-read="3">−12.0°</output></span>
+  </figcaption>
+</figure>
+
+<script>
+  // Joint angles (degrees) at the top of the page and once the hero has scrolled away.
+  const START = [-6, 18, -12];
+  const END = [30, 70, 30];
+
+  const arm = document.querySelector<HTMLElement>('[data-arm]');
+  const joints = [1, 2, 3].map((n) => arm?.querySelector<SVGGElement>(`[data-joint="${n}"]`));
+  const reads = [1, 2, 3].map((n) => arm?.querySelector<HTMLOutputElement>(`[data-read="${n}"]`));
+  const pivots = [
+    [250, 500],
+    [250, 310],
+    [250, 150],
+  ];
+  const hero = arm?.closest('section');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+
+  const fmt = (a: number) => `${a < 0 ? '−' : '+'}${Math.abs(a).toFixed(1)}°`;
+  // Smooth start and finish so the arm settles into each pose instead of stopping dead.
+  const ease = (t: number) => t * t * (3 - 2 * t);
+
+  function pose(t: number) {
+    const k = ease(t);
+    joints.forEach((g, i) => {
+      if (!g) return;
+      const a = START[i] + (END[i] - START[i]) * k;
+      g.setAttribute('transform', `rotate(${a.toFixed(2)} ${pivots[i][0]} ${pivots[i][1]})`);
+      const r = reads[i];
+      if (r) r.textContent = fmt(a);
+    });
+  }
+
+  let frame = 0;
+  function onScroll() {
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      if (!hero) return;
+      // Finish the move while the arm is still on screen (about half the hero).
+      const t = Math.min(1, Math.max(0, scrollY / Math.min(hero.offsetHeight * 0.45, 460)));
+      pose(t);
+    });
+  }
+
+  function bind() {
+    if (reduce.matches) {
+      removeEventListener('scroll', onScroll);
+      pose(0);
+    } else {
+      addEventListener('scroll', onScroll, { passive: true });
+      onScroll();
+    }
+  }
+  if (arm && hero) {
+    bind();
+    reduce.addEventListener('change', bind);
+  }
+</script>
+
+<style>
+  .arm {
+    position: relative;
+  }
+  svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .ln {
+    stroke: var(--color-snow);
+    stroke-opacity: 0.88;
+    stroke-width: 2;
+  }
+  .body {
+    fill: var(--color-night-2);
+  }
+  .axis {
+    stroke: var(--color-accent);
+    stroke-width: 1.25;
+    stroke-dasharray: 10 6 2 6;
+  }
+  .pin {
+    fill: var(--color-accent);
+  }
+  .hatch path {
+    stroke: var(--color-snow);
+    stroke-opacity: 0.25;
+    stroke-width: 1.25;
+  }
+  .traj {
+    stroke: var(--color-accent);
+    stroke-opacity: 0.55;
+    stroke-width: 1.5;
+    stroke-dasharray: 2 7;
+  }
+  .traj-dot {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 1.5;
+  }
+  .dim {
+    stroke: var(--color-snow);
+    stroke-opacity: 0.4;
+    stroke-width: 1;
+  }
+  .dim-t {
+    fill: var(--color-snow-3);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    paint-order: stroke;
+    stroke: var(--color-night);
+    stroke-width: 6px;
+  }
+  .readout {
+    position: absolute;
+    top: 0.25rem;
+    right: 0;
+    display: grid;
+    gap: 0.2rem;
+    padding: 0.6rem 0.75rem;
+    border: 1px solid var(--color-rule);
+    border-radius: 6px;
+    background: rgb(22 24 29 / 0.7);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--color-snow-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .readout b {
+    color: var(--color-accent);
+    font-weight: 600;
+    margin-right: 0.4rem;
+  }
+  .readout output {
+    display: inline-block;
+    min-width: 6ch;
+    text-align: right;
+  }
+
+  /* Load: the drawing's lines draw in, bodies fill once their outline lands. */
+  @media (prefers-reduced-motion: no-preference) {
+    .ln {
+      stroke-dasharray: 1;
+      animation: draw 1100ms var(--ease-out) 150ms both;
+    }
+    .body {
+      animation:
+        draw 1100ms var(--ease-out) 150ms both,
+        body-in 500ms var(--ease-out) 700ms both;
+    }
+    .axis,
+    .pin,
+    .hatch,
+    .traj,
+    .traj-dot,
+    .dim,
+    .dim-t,
+    .readout {
+      animation: fade 500ms var(--ease-out) 800ms both;
+    }
+  }
+  @keyframes draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+  @keyframes body-in {
+    from {
+      fill-opacity: 0;
+    }
+  }
+</style>

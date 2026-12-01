@@ -1,0 +1,81 @@
+---
+import SectionHeading from './SectionHeading.astro';
+import { experience, achievements } from '../data/experience';
+---
+
+<section aria-labelledby="experience-title" id="experience" class="on-night bg-night text-snow">
+  <div class="mx-auto max-w-6xl px-4 py-24 sm:px-6 sm:py-32">
+    <SectionHeading index="02" label="Experience" title="Where I’ve worked" id="experience-title" />
+
+    <ol class="timeline">
+      {
+        experience.map((job) => (
+          <li class="job">
+            <div class="md:col-span-3">
+              <p class="font-mono text-[0.8125rem] text-accent">{job.dates}</p>
+              <p class="label mt-1">{job.place}</p>
+            </div>
+            <div class="md:col-span-9">
+              <h3 class="text-[clamp(1.35rem,2.4vw,1.75rem)] font-semibold">{job.org}</h3>
+              <p class="mt-1 text-snow-2">{job.role}</p>
+              <ul class="points mt-5 max-w-[70ch] space-y-2.5 text-[0.9375rem] text-snow-2">
+                {job.points.map((pt) => <li>{pt}</li>)}
+              </ul>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div class="mt-20 grid gap-6 md:grid-cols-12">
+      <h3 class="label md:col-span-3 md:pt-1">Achievements &amp; certificates</h3>
+      <ul class="grid gap-3 sm:grid-cols-2 md:col-span-9">
+        {
+          achievements.map((a) => (
+            <li class="award">
+              <p class="font-display text-lg font-semibold text-snow">{a.title}</p>
+              <p class="mt-1 text-[0.9375rem] text-snow-2">{a.detail}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .timeline {
+    border-top: 1px solid var(--color-rule-strong);
+  }
+  .job {
+    display: grid;
+    gap: 0.75rem;
+    padding: 2rem 0;
+    border-bottom: 1px solid var(--color-rule);
+  }
+  @media (min-width: 768px) {
+    .job {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+  }
+  .points li {
+    position: relative;
+    padding-left: 1.1rem;
+  }
+  .points li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.62em;
+    width: 0.35rem;
+    height: 0.35rem;
+    background: var(--color-accent);
+  }
+  .award {
+    padding: 1.25rem 1.35rem;
+    border-radius: 12px;
+    background: var(--color-night-2);
+    border: 1px solid var(--color-rule);
+  }
+</style>

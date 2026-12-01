@@ -1,0 +1,105 @@
+---
+import { profile } from '../data/profile';
+import RobotArm from './RobotArm.astro';
+
+// Load choreography (once per visit):
+//   eyebrow   decoration  fade              0ms
+//   name      lead        rise 16px         0ms  680ms
+//   pitch     support     rise 8px        120ms  520ms
+//   actions   support     rise 6px        200ms  520ms
+//   arm       lead (2)    lines draw in   150ms  ~1.2s (RobotArm)
+//   spec row  decoration  fade            320ms  420ms
+// Scroll: the arm's joints follow the scroll as the hero leaves (RobotArm).
+const [first, ...rest] = profile.name.split(' ');
+const last = rest.pop();
+const middle = rest.join(' ');
+const spec = [
+  { k: 'Studying', v: profile.degree },
+  { k: 'At', v: profile.school },
+  { k: 'Graduating', v: profile.graduation },
+  { k: 'Based in', v: profile.location },
+];
+---
+
+<section aria-labelledby="hero-title" class="hero on-night">
+  <div class="hero-grid" aria-hidden="true"></div>
+  <div class="relative mx-auto grid w-full max-w-6xl gap-10 px-4 pt-28 sm:px-6 sm:pt-36 lg:grid-cols-12 lg:gap-6">
+    <div class="lg:col-span-7">
+      <p class="label enter-fade flex items-center gap-2">
+        <span class="size-1.5 rounded-full bg-accent" aria-hidden="true"></span>
+        Mechanical Engineering · Final year
+      </p>
+      <h1
+        id="hero-title"
+        class="enter mt-6 text-[clamp(3.1rem,12vw,7.25rem)] font-semibold leading-[0.92] tracking-[-0.04em] text-snow lg:text-[clamp(3rem,7.4vw,7.25rem)]"
+        style="--y: 16px; --dur: 680ms"
+      >
+        {first} {middle}<br />{last}<span class="text-accent" aria-hidden="true">.</span>
+      </h1>
+      <p
+        class="enter mt-8 max-w-[30ch] text-xl leading-snug text-snow-2 sm:text-2xl"
+        style="--d: 120ms; --y: 8px; --dur: 520ms"
+      >
+        {profile.pitch}
+      </p>
+      <div class="enter mt-10 flex flex-wrap gap-3" style="--d: 200ms; --y: 6px; --dur: 520ms">
+        <a href="#projects" class="btn btn-accent">
+          See projects
+          <svg class="nudge-down" aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 2v10m0 0 4-4m-4 4L3 8" stroke="currentColor" stroke-width="1.8"/></svg>
+        </a>
+        <a href="#contact" class="btn btn-ghost">Contact</a>
+      </div>
+    </div>
+
+    <div class="arm-wrap lg:col-span-5">
+      <RobotArm />
+    </div>
+  </div>
+
+  <dl class="enter-fade relative mx-auto mt-14 grid w-full max-w-6xl grid-cols-2 px-4 pb-10 sm:px-6 lg:grid-cols-4" style="--d: 320ms">
+    {
+      spec.map((row) => (
+        <div class="border-t border-rule py-4 pr-4">
+          <dt class="label">{row.k}</dt>
+          <dd class="mt-1 text-[0.9375rem] leading-snug text-snow">{row.v}</dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--color-night);
+    color: var(--color-snow);
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  /* Drafting-sheet grid, fading out toward the edges. */
+  .hero-grid {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(to right, rgb(244 242 238 / 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(244 242 238 / 0.05) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 80% 70% at 70% 45%, #000 30%, transparent 80%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 70% at 70% 45%, #000 30%, transparent 80%);
+  }
+  .arm-wrap {
+    position: relative;
+    max-width: 30rem;
+    width: 100%;
+    margin-inline: auto;
+  }
+  @media (min-width: 1024px) {
+    .arm-wrap {
+      margin-top: -1.5rem;
+      max-width: none;
+    }
+  }
+</style>

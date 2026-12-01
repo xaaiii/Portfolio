@@ -1,0 +1,322 @@
+@import 'tailwindcss';
+
+@theme {
+  /* Light ground */
+  --color-paper: #f4f2ee;
+  --color-card: #fdfcfa;
+  --color-sunk: #e9e5de;
+  --color-ink: #16181d;
+  --color-ink-2: #43464e; /* body copy on paper, ~9:1 */
+  --color-ink-3: #62656d; /* meta text on paper, ~5.4:1 */
+  --color-line: rgb(22 24 29 / 0.13);
+  --color-line-strong: rgb(22 24 29 / 0.32);
+
+  /* Dark ground (charcoal) */
+  --color-night: #16181d;
+  --color-night-2: #1e2128; /* raised surface on night */
+  --color-night-3: #2a2e37;
+  --color-snow: #f4f2ee; /* text on night */
+  --color-snow-2: #b9bbc1; /* body on night, ~9:1 */
+  --color-snow-3: #8d9099; /* meta on night, ~5.6:1 */
+  --color-rule: rgb(244 242 238 / 0.14);
+  --color-rule-strong: rgb(244 242 238 / 0.3);
+
+  /* Amber: big fields with ink on top, markers, never text on paper */
+  --color-accent: #f2a541;
+  --color-accent-2: #e8932a;
+
+  --font-display: 'Space Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+  }
+  html {
+    background: var(--color-night);
+    color: var(--color-ink);
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5.5rem; /* clears the floating nav */
+  }
+  /* In-page link scrolling is scripted in Base.astro (eased, cancelable). */
+  [tabindex='-1']:focus {
+    outline: none;
+  }
+  body {
+    background: var(--color-paper);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+}
+
+@layer components {
+  /* Small mono label, e.g. "01 / Projects" */
+  .label {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.4;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+  }
+  .on-night .label {
+    color: var(--color-snow-3);
+  }
+
+  .tag {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1;
+    padding: 0.4rem 0.55rem;
+    border: 1px solid var(--color-line);
+    border-radius: 4px;
+    color: var(--color-ink-2);
+    background: var(--color-paper);
+    white-space: nowrap;
+  }
+
+  /* Buttons: real <a>/<button>; step up on hover, press on click */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0 1.35rem;
+    border-radius: 999px;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    border: 1px solid transparent;
+    transition:
+      transform 160ms var(--ease-out),
+      background-color 160ms ease,
+      border-color 160ms ease,
+      color 160ms ease;
+    user-select: none;
+  }
+  .btn svg {
+    transition: transform 200ms var(--ease-out);
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .btn-accent {
+    background: var(--color-accent);
+    color: var(--color-ink);
+  }
+  .btn-primary {
+    background: var(--color-ink);
+    color: var(--color-paper);
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--color-snow);
+    border-color: var(--color-rule-strong);
+  }
+  .btn-secondary {
+    background: transparent;
+    color: var(--color-ink);
+    border-color: var(--color-ink);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+    .btn:active {
+      transform: scale(0.97);
+    }
+    .btn-accent:hover {
+      background: #f7b65f;
+    }
+    .btn-primary:hover {
+      background: #2a2d35;
+    }
+    .btn-ghost:hover {
+      border-color: var(--color-snow);
+    }
+    .btn-secondary:hover {
+      background: var(--color-sunk);
+    }
+    .btn:hover svg.nudge-down {
+      transform: translateY(2px);
+    }
+    .btn:hover svg.nudge-right {
+      transform: translateX(2px);
+    }
+  }
+
+  /* Unfilled "[ADD: ...]" placeholders: loud on purpose */
+  mark.todo {
+    background: rgb(242 165 65 / 0.32);
+    color: inherit;
+    font-family: var(--font-mono);
+    font-size: 0.85em;
+    padding: 0.05em 0.3em;
+    border-radius: 3px;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  /* Long-form project write-up */
+  .prose {
+    color: var(--color-ink-2);
+    max-width: 68ch;
+    font-size: 1.0625rem;
+  }
+  .prose > * + * {
+    margin-top: 1rem;
+  }
+  .prose h2 {
+    color: var(--color-ink);
+    font-size: 1.5rem;
+    margin-top: 3rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-line);
+  }
+  .prose h2:first-child {
+    margin-top: 0;
+  }
+  .prose h3 {
+    color: var(--color-ink);
+    font-size: 1.125rem;
+    margin-top: 2rem;
+  }
+  .prose strong {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+  .prose ul {
+    list-style: none;
+    padding-left: 0;
+  }
+  .prose ol {
+    list-style: decimal;
+    padding-left: 1.25rem;
+  }
+  .prose ul > li {
+    position: relative;
+    padding-left: 1.25rem;
+  }
+  .prose ul > li + li {
+    margin-top: 0.4rem;
+  }
+  .prose ul > li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.68em;
+    width: 0.4rem;
+    height: 0.4rem;
+    background: var(--color-accent);
+  }
+  .prose a {
+    color: var(--color-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--color-accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  .prose table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .prose th,
+  .prose td {
+    padding: 0.6rem 1rem 0.6rem 0;
+    border-bottom: 1px solid var(--color-line);
+    text-align: left;
+    white-space: nowrap;
+  }
+  .prose th {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--color-ink-3);
+    border-bottom: 2px solid var(--color-ink);
+  }
+  .prose td:first-child {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+  .prose code {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+    background: var(--color-sunk);
+    padding: 0.1em 0.35em;
+    border-radius: 3px;
+  }
+}
+
+/* ---------- Motion ---------- */
+
+/* Load entrance: one-shot, seen once per visit. Elements opt in with
+   class="enter" and set their own --d (delay) and --y (rise distance). */
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(var(--y, 10px));
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+.enter {
+  animation: enter var(--dur, 560ms) var(--ease-out) var(--d, 0ms) both;
+}
+.enter-fade {
+  animation: fade var(--dur, 420ms) var(--ease-out) var(--d, 0ms) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* Collapse choreography: no movement, no delays, a short fade only. */
+  .enter,
+  .enter-fade {
+    animation: fade 200ms ease both;
+  }
+  .btn:hover,
+  .btn:active,
+  .btn:hover svg {
+    transform: none !important;
+  }
+}
