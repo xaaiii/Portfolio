@@ -1,0 +1,435 @@
+---
+// Slow, faint background animation for a project band, themed to its topic.
+//   arm     : drifting blueprint grid + a robot arm swinging its joints (Robotics)
+//   printer : drifting blueprint grid + a 3D-printer nozzle building a part layer by layer (Fabrication)
+//   circuit : PCB traces with amber pulses travelling along them (Embedded)
+//   gear    : two meshing gear outlines turning slowly (Mechanical Design)
+// Purely decorative: hidden from assistive tech, never takes pointer events,
+// pauses off-screen (ProjectGroup sets data-inview) and stands still under
+// reduced motion.
+interface Props {
+  kind: 'arm' | 'printer' | 'circuit' | 'gear';
+}
+const { kind } = Astro.props;
+
+// Gear outline: trapezoid teeth around a root circle, centred on (cx, cy).
+function gear(cx: number, cy: number, teeth: number, rOuter: number, rRoot: number) {
+  const step = (Math.PI * 2) / teeth;
+  const pt = (r: number, a: number) => `${(cx + r * Math.cos(a)).toFixed(1)} ${(cy + r * Math.sin(a)).toFixed(1)}`;
+  const parts: string[] = [];
+  for (let i = 0; i < teeth; i++) {
+    const a = i * step;
+    parts.push(pt(rRoot, a), pt(rOuter, a + step * 0.2), pt(rOuter, a + step * 0.45), pt(rRoot, a + step * 0.65));
+  }
+  return `M${parts.join('L')}Z`;
+}
+const big = { cx: 560, cy: 330, teeth: 24, outer: 240, root: 215, hole: 46 };
+const small = { cx: 266, cy: 500, teeth: 12, outer: 125, root: 100, hole: 26 };
+
+const traces = [
+  'M0 120H260L300 160H520L560 120H760',
+  'M1200 90H980L940 130H820',
+  'M0 300H180L220 340V460L260 500H420L460 460H600',
+  'M1200 260H1020L980 300V420L940 460H740',
+  'M80 700V600L120 560H360L400 520H600',
+  'M1200 620H900L860 580H700L660 540V490',
+  'M600 0V80L640 120H700',
+  'M420 700V640L460 600H560',
+];
+const vias = [
+  [760, 120],
+  [820, 130],
+  [600, 520],
+  [560, 600],
+  [700, 120],
+];
+// 3D-printed part: an L-bracket, filled with slicer-style infill lines every 10 units.
+const partPath = 'M140 600H560V540H330V260H260V540H140Z';
+const infill = Array.from({ length: 34 }, (_, i) => 595 - i * 10);
+
+// Each pulse: which trace, how long one trip takes, and its head start.
+const pulses = [
+  [0, 7, 0],
+  [2, 9, 2.5],
+  [3, 8, 1],
+  [5, 10, 4],
+  [4, 8.5, 6],
+  [1, 6, 3],
+];
+---
+
+<div class:list={['motif', `motif-${kind}`]} aria-hidden="true">
+  {(kind === 'arm' || kind === 'printer') && <div class="drift-grid" />}
+
+  {
+    kind === 'arm' && (
+      <svg class="side-art side-arm" viewBox="0 0 700 700" preserveAspectRatio="xMaxYMid meet">
+        <path class="ln" d="M200 668H640" />
+        <rect class="ln body" x="320" y="650" width="200" height="18" rx="4" />
+        <rect class="ln body" x="370" y="600" width="100" height="50" rx="8" />
+        <path class="sweep" d="M250 330A250 250 0 0 1 600 260" />
+        <g class="j1">
+          <rect class="ln body" x="400" y="350" width="40" height="270" rx="20" />
+          <path class="axis" d="M420 600V370" />
+          <g class="j2">
+            <rect class="ln body" x="405" y="165" width="30" height="220" rx="15" />
+            <path class="axis" d="M420 370V180" />
+            <g class="j3">
+              <rect class="ln body" x="406" y="140" width="28" height="18" rx="3" />
+              <path class="ln" d="M411 140V112h6M429 140V112h-6" />
+              <circle class="ln body" cx="420" cy="180" r="13" />
+              <circle class="pin" cx="420" cy="180" r="4" />
+            </g>
+            <circle class="ln body" cx="420" cy="370" r="20" />
+            <circle class="pin" cx="420" cy="370" r="5" />
+          </g>
+          <circle class="ln body" cx="420" cy="600" r="25" />
+          <circle class="pin" cx="420" cy="600" r="6" />
+        </g>
+      </svg>
+    )
+  }
+
+  {
+    kind === 'printer' && (
+      <svg class="side-art" viewBox="0 0 700 700" preserveAspectRatio="xMaxYMid meet">
+        <defs>
+          <clipPath id="part-clip">
+            <path d={partPath} />
+          </clipPath>
+        </defs>
+        <path class="ln" d="M100 608H600" />
+        <path class="part-outline" d={partPath} />
+        <g clip-path="url(#part-clip)">
+          <g class="layers">
+            {infill.map((y) => (
+              <path d={`M130 ${y}H570`} />
+            ))}
+          </g>
+        </g>
+        <g class="nz-y">
+          <path class="rail" d="M90 -62H610" />
+          <g class="nz-x">
+            <rect class="ln body" x="-24" y="-70" width="48" height="40" rx="4" />
+            <path class="ln body" d="M-10 -30H10L3 -6H-3Z" />
+            <circle class="pin" cx="0" cy="-2" r="3" />
+          </g>
+        </g>
+      </svg>
+    )
+  }
+
+  {
+    kind === 'circuit' && (
+      <svg class="circuit" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
+        <g class="traces">
+          {traces.map((d) => (
+            <path d={d} />
+          ))}
+        </g>
+        <rect class="chip" x="600" y="400" width="140" height="90" rx="6" />
+        <g class="chip-pins">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <path d={`M${618 + i * 26} 490v14M${618 + i * 26} 400v-14`} />
+          ))}
+        </g>
+        <g class="vias">
+          {vias.map(([x, y]) => (
+            <circle cx={x} cy={y} r="6" />
+          ))}
+        </g>
+        <g class="pulses">
+          {pulses.map(([t, dur, delay]) => (
+            <path d={traces[t]} pathLength="100" style={`--dur:${dur}s;--delay:-${delay}s`} />
+          ))}
+        </g>
+      </svg>
+    )
+  }
+
+  {
+    kind === 'gear' && (
+      <svg class="gears" viewBox="0 0 900 700" preserveAspectRatio="xMaxYMid meet">
+        <g class="gear gear-big">
+          <path d={gear(big.cx, big.cy, big.teeth, big.outer, big.root)} />
+          <circle cx={big.cx} cy={big.cy} r={big.hole} />
+          <circle cx={big.cx} cy={big.cy} r={big.root - 40} class="pitch" />
+          <path class="centre" d={`M${big.cx - 70} ${big.cy}h140M${big.cx} ${big.cy - 70}v140`} />
+        </g>
+        <g class="gear gear-small">
+          <path d={gear(small.cx, small.cy, small.teeth, small.outer, small.root)} />
+          <circle cx={small.cx} cy={small.cy} r={small.hole} />
+          <path class="centre" d={`M${small.cx - 45} ${small.cy}h90M${small.cx} ${small.cy - 45}v90`} />
+        </g>
+      </svg>
+    )
+  }
+</div>
+
+<style>
+  .motif {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  /* Blueprint grid drifting one cell diagonally per loop, so it repeats seamlessly. */
+  .drift-grid {
+    position: absolute;
+    inset: -48px;
+    background-image:
+      linear-gradient(to right, rgb(244 242 238 / 0.05) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(244 242 238 / 0.05) 1px, transparent 1px);
+    background-size: 48px 48px;
+    animation: drift 14s linear infinite;
+    will-change: transform;
+  }
+  @keyframes drift {
+    to {
+      transform: translate3d(48px, 48px, 0);
+    }
+  }
+
+  /* Robot arm and printer: line drawings on the right of a dark band. */
+  .side-art {
+    position: absolute;
+    right: -4%;
+    top: 50%;
+    width: min(46rem, 62%);
+    height: auto;
+    translate: 0 -50%;
+    overflow: visible;
+    opacity: 0.55;
+  }
+  /* Robotics has 4 cards, so its second row leaves the bottom-right empty: the arm stands there. */
+  .side-arm {
+    top: auto;
+    bottom: 1rem;
+    right: 4%;
+    width: min(34rem, 48%);
+    translate: none;
+    opacity: 0.75;
+  }
+  @media (max-width: 1023px) {
+    .side-arm {
+      opacity: 0.4;
+    }
+  }
+  .side-art .ln {
+    fill: none;
+    stroke: var(--color-snow);
+    stroke-opacity: 0.35;
+    stroke-width: 2;
+  }
+  .side-art .body {
+    fill: var(--color-night);
+  }
+  .side-art .axis {
+    stroke: var(--color-accent);
+    stroke-opacity: 0.55;
+    stroke-width: 1.25;
+    stroke-dasharray: 10 6 2 6;
+  }
+  .side-art .pin {
+    fill: var(--color-accent);
+  }
+  .sweep {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-opacity: 0.4;
+    stroke-width: 1.5;
+    stroke-dasharray: 2 8;
+  }
+  /* Each joint turns about its own pivot (in drawing units), at its own pace. */
+  .j1,
+  .j2,
+  .j3 {
+    transform-box: view-box;
+  }
+  .j1 {
+    transform-origin: 420px 600px;
+    animation: swing1 7s ease-in-out infinite alternate;
+  }
+  .j2 {
+    transform-origin: 420px 370px;
+    animation: swing2 5.2s ease-in-out infinite alternate;
+  }
+  .j3 {
+    transform-origin: 420px 180px;
+    animation: swing3 3.4s ease-in-out infinite alternate;
+  }
+  @keyframes swing1 {
+    from {
+      transform: rotate(-24deg);
+    }
+    to {
+      transform: rotate(18deg);
+    }
+  }
+  @keyframes swing2 {
+    from {
+      transform: rotate(20deg);
+    }
+    to {
+      transform: rotate(72deg);
+    }
+  }
+  @keyframes swing3 {
+    from {
+      transform: rotate(-25deg);
+    }
+    to {
+      transform: rotate(35deg);
+    }
+  }
+
+  /* 3D printer: the part fills in bottom-up while the nozzle sweeps each layer. */
+  .part-outline {
+    fill: none;
+    stroke: var(--color-snow);
+    stroke-opacity: 0.3;
+    stroke-width: 1.5;
+    stroke-dasharray: 6 6;
+  }
+  .layers path {
+    stroke: var(--color-accent);
+    stroke-opacity: 0.45;
+    stroke-width: 4;
+  }
+  .layers {
+    animation: build 16s linear infinite;
+  }
+  @keyframes build {
+    0% {
+      clip-path: inset(100% 0 0 0);
+    }
+    85%,
+    100% {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+  .rail {
+    stroke: var(--color-snow);
+    stroke-opacity: 0.2;
+    stroke-width: 2;
+  }
+  .nz-y {
+    animation: rise 16s linear infinite;
+  }
+  @keyframes rise {
+    0% {
+      transform: translate(0, 600px);
+    }
+    85%,
+    100% {
+      transform: translate(0, 260px);
+    }
+  }
+  .nz-x {
+    animation: sweep 1.3s ease-in-out infinite alternate;
+  }
+  @keyframes sweep {
+    from {
+      transform: translateX(150px);
+    }
+    to {
+      transform: translateX(550px);
+    }
+  }
+
+  /* Circuit board */
+  .circuit {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+  .traces path,
+  .chip-pins path {
+    fill: none;
+    stroke: var(--color-ink);
+    stroke-opacity: 0.1;
+    stroke-width: 2;
+  }
+  .chip {
+    fill: none;
+    stroke: var(--color-ink);
+    stroke-opacity: 0.12;
+    stroke-width: 2;
+  }
+  .vias circle {
+    fill: var(--color-paper);
+    stroke: var(--color-ink);
+    stroke-opacity: 0.16;
+    stroke-width: 2;
+  }
+  .pulses path {
+    fill: none;
+    stroke: var(--color-accent);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 3 97;
+    stroke-dashoffset: 100;
+    animation: pulse var(--dur) linear var(--delay) infinite;
+  }
+  @keyframes pulse {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  /* Meshing gears, turning at their tooth ratio (24:12, so the small one runs twice as fast). */
+  .gears {
+    position: absolute;
+    right: -6%;
+    top: 50%;
+    width: min(62rem, 80%);
+    height: auto;
+    translate: 0 -50%;
+    opacity: 0.5;
+  }
+  .gear path,
+  .gear circle {
+    fill: none;
+    stroke: var(--color-ink);
+    stroke-opacity: 0.18;
+    stroke-width: 2;
+  }
+  .gear .pitch,
+  .gear .centre {
+    stroke-dasharray: 10 6 2 6;
+    stroke-opacity: 0.14;
+    stroke-width: 1.25;
+  }
+  .gear {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .gear-big {
+    animation: spin 90s linear infinite;
+  }
+  .gear-small {
+    rotate: 15deg; /* half a tooth, so the teeth interlock */
+    animation: spin 45s linear infinite reverse;
+  }
+  @keyframes spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  /* Off-screen bands don't animate. */
+  :global(.group:not([data-inview])) .motif * {
+    animation-play-state: paused;
+  }
+  /* Reduced motion: the drawings stay, the movement stops. */
+  @media (prefers-reduced-motion: reduce) {
+    .motif * {
+      animation: none !important;
+    }
+    .pulses {
+      display: none;
+    }
+  }
+</style>

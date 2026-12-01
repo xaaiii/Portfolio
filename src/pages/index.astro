@@ -16,6 +16,8 @@ const featured = projects.find((p) => p.data.featured);
 const groups = groupByCategory(projects);
 // Each category gets its own band so the page changes as you scroll.
 const themes = ['night', 'paper', 'amber', 'night'] as const;
+// Each band's moving background, matched to its topic.
+const motifs = { robotics: 'arm', embedded: 'circuit', design: 'gear', fabrication: 'printer' } as const;
 ---
 
 <Base>
@@ -45,6 +47,7 @@ const themes = ['night', 'paper', 'amber', 'night'] as const;
             index={i + 1}
             total={groups.length}
             theme={themes[i % themes.length]}
+            motif={motifs[group.key]}
           />
         ))
       }

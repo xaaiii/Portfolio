@@ -6,6 +6,7 @@
 // Under reduced motion the number stays still.
 import type { Project } from '../lib/projects';
 import ProjectCard from './ProjectCard.astro';
+import BandMotif from './BandMotif.astro';
 
 interface Props {
   id: string;
@@ -14,8 +15,9 @@ interface Props {
   index: number; // 1-based
   total: number;
   theme: 'night' | 'paper' | 'amber';
+  motif: 'arm' | 'printer' | 'circuit' | 'gear';
 }
-const { id, label, items, index, total, theme } = Astro.props;
+const { id, label, items, index, total, theme, motif } = Astro.props;
 const num = String(index).padStart(2, '0');
 const of = String(total).padStart(2, '0');
 ---
@@ -25,7 +27,9 @@ const of = String(total).padStart(2, '0');
   aria-labelledby={`group-${id}`}
   data-group
 >
-  <div class="mx-auto w-full max-w-6xl px-4 sm:px-6">
+  <BandMotif kind={motif} />
+  {theme === 'night' && <div class="glow" aria-hidden="true" data-glow />}
+  <div class="relative mx-auto w-full max-w-6xl px-4 sm:px-6">
     <div class="group-head">
       <span class="ghost-num" aria-hidden="true" data-ghost>{num}</span>
       <p class="label relative">Chapter <span class="chapter-num">{num}</span> / {of}</p>
@@ -82,6 +86,39 @@ const of = String(total).padStart(2, '0');
     if (!frame) frame = requestAnimationFrame(update);
   };
   addEventListener('scroll', onScroll, { passive: true });
+
+  // Background motifs only animate while their band is on screen.
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) e.target.toggleAttribute('data-inview', e.isIntersecting);
+    });
+    groups.forEach((g) => io.observe(g.el));
+  } else {
+    groups.forEach((g) => g.el.setAttribute('data-inview', ''));
+  }
+
+  // Dark bands: a soft amber glow follows the mouse (mouse only, not touch).
+  const fine = matchMedia('(hover: hover) and (pointer: fine)');
+  groups.forEach(({ el }) => {
+    const glow = el.querySelector<HTMLElement>('[data-glow]');
+    if (!glow) return;
+    let raf = 0;
+    let x = 0;
+    let y = 0;
+    el.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' || !fine.matches) return;
+      const r = el.getBoundingClientRect();
+      x = e.clientX - r.left;
+      y = e.clientY - r.top;
+      if (!raf)
+        raf = requestAnimationFrame(() => {
+          raf = 0;
+          glow.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+        });
+      glow.classList.add('on');
+    });
+    el.addEventListener('pointerleave', () => glow.classList.remove('on'));
+  });
   addEventListener('resize', onScroll);
   reduce.addEventListener('change', update);
   update();
@@ -96,10 +133,24 @@ const of = String(total).padStart(2, '0');
   .theme-night {
     background-color: var(--color-night);
     color: var(--color-snow);
-    background-image:
-      linear-gradient(to right, rgb(244 242 238 / 0.045) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(244 242 238 / 0.045) 1px, transparent 1px);
-    background-size: 48px 48px;
+  }
+  /* Mouse-following glow on dark bands; centred on the cursor by its negative margins. */
+  .glow {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 36rem;
+    height: 36rem;
+    margin: -18rem 0 0 -18rem;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(242 165 65 / 0.13), rgb(242 165 65 / 0) 62%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 400ms ease;
+    will-change: transform;
+  }
+  .glow:global(.on) {
+    opacity: 1;
   }
   .theme-night .ghost-num {
     --ghost: var(--color-snow);

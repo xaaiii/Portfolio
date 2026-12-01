@@ -17,6 +17,10 @@ const inProgress = /progress/i.test(data.status);
 <article class="card">
   <div class="card-media">
     <img src={url(data.cover.src)} alt={data.cover.alt} width="1600" height="1200" loading="lazy" decoding="async" />
+    <span class="view-bar" aria-hidden="true">
+      View project
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10m0 0L8 3m4 4-4 4" stroke="currentColor" stroke-width="1.7"/></svg>
+    </span>
     {
       inProgress && (
         <span class="status">
@@ -40,7 +44,49 @@ const inProgress = /progress/i.test(data.status);
   <span aria-hidden="true" class="card-arrow">
     <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M4 10 10 4m0 0H5m5 0v5" stroke="currentColor" stroke-width="1.7"/></svg>
   </span>
+
+  <!-- Shown after resting the mouse on the card for a few seconds. The same
+       facts are on the project page, so it is hidden from screen readers. -->
+  <div class="details" aria-hidden="true">
+    <p class="details-code">{project.code}</p>
+    <p class="details-title">{data.title}</p>
+    <p class="details-summary"><Text value={data.summary} /></p>
+    <dl class="details-facts">
+      <div><dt>Context</dt><dd><Text value={data.context} /></dd></div>
+      <div><dt>My role</dt><dd><Text value={data.role} /></dd></div>
+      <div><dt>Status</dt><dd><Text value={data.status} /></dd></div>
+    </dl>
+    {
+      data.tech.length > 0 && (
+        <ul class="details-tech">
+          {data.tech.map((t) => <li><Text value={t} /></li>)}
+        </ul>
+      )
+    }
+    <p class="details-cta">
+      Open project
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10m0 0L8 3m4 4-4 4" stroke="currentColor" stroke-width="1.7"/></svg>
+    </p>
+  </div>
 </article>
+
+<script>
+  // Rest the mouse on a card for 1.5 seconds: it zooms in and shows its details.
+  // Mouse only; leaving the card resets it.
+  const DWELL_MS = 1500;
+  document.querySelectorAll<HTMLElement>('.card').forEach((card) => {
+    let timer = 0;
+    card.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      clearTimeout(timer);
+      timer = window.setTimeout(() => card.classList.add('deep'), DWELL_MS);
+    });
+    card.addEventListener('pointerleave', () => {
+      clearTimeout(timer);
+      card.classList.remove('deep');
+    });
+  });
+</script>
 
 <style>
   .card {
@@ -93,6 +139,27 @@ const inProgress = /progress/i.test(data.status);
     object-fit: cover;
     transition: transform 260ms var(--ease-out);
   }
+  /* Slides up over the photo on hover. */
+  .view-bar {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.8rem 1.1rem;
+    background: var(--color-ink);
+    color: var(--color-snow);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    transform: translateY(101%);
+    transition: transform 240ms var(--ease-out);
+  }
+  .view-bar svg {
+    color: var(--color-accent);
+    transition: transform 240ms var(--ease-out);
+  }
   .status {
     position: absolute;
     left: 0.75rem;
@@ -135,18 +202,147 @@ const inProgress = /progress/i.test(data.status);
   }
   @media (hover: hover) and (pointer: fine) {
     .card:hover {
-      transform: translateY(-2px);
+      transform: translateY(-5px);
       border-color: var(--color-line-strong);
-      box-shadow: 0 18px 40px -22px rgb(22 24 29 / 0.45);
+      box-shadow: 0 26px 50px -24px rgb(22 24 29 / 0.55);
     }
     .card:hover .card-media img {
-      transform: scale(1.03);
+      transform: scale(1.05);
+    }
+    .card:hover .view-bar {
+      transform: none;
+    }
+    .card:hover .view-bar svg {
+      transform: translateX(3px);
     }
     .card:hover .card-arrow {
       opacity: 1;
       transform: none;
     }
   }
+  /* A thin amber line along the bottom of the hover bar fills over 1.5 seconds,
+     hinting that resting here opens more. It snaps back when the mouse leaves. */
+  .view-bar::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: var(--color-accent);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 150ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .card:hover .view-bar::after {
+      transform: scaleX(1);
+      transition: transform 1.5s linear;
+    }
+  }
+
+  /* After the dwell: the card zooms forward and its details cover it. */
+  .details {
+    position: absolute;
+    inset: 0;
+    z-index: 0; /* under the card-wide link, so a click still opens the project */
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    padding: 1.4rem 1.5rem;
+    background: var(--color-night);
+    color: var(--color-snow-2);
+    opacity: 0;
+    transform: translateY(12px);
+    transition:
+      opacity 200ms ease,
+      transform 200ms var(--ease-out);
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .details-code {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    color: var(--color-accent);
+  }
+  .details-title {
+    margin-top: -0.4rem;
+    font-family: var(--font-display);
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--color-snow);
+  }
+  .details-summary {
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  .details-facts {
+    display: grid;
+    gap: 0.55rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--color-rule-strong);
+    font-size: 0.875rem;
+  }
+  .details-facts div {
+    display: grid;
+    grid-template-columns: 5.25rem 1fr;
+    gap: 0.75rem;
+  }
+  .details-facts dt {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-snow-3);
+    padding-top: 0.15rem;
+  }
+  .details-facts dd {
+    color: var(--color-snow);
+  }
+  .details-tech {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+  }
+  .details-tech li {
+    padding: 0.3rem 0.5rem;
+    border: 1px solid var(--color-rule-strong);
+    border-radius: 4px;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    color: var(--color-snow-2);
+  }
+  .details-cta {
+    margin-top: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+  .card.deep {
+    z-index: 3;
+    transform: translateY(-6px) scale(1.06);
+    box-shadow: 0 40px 70px -30px rgb(22 24 29 / 0.7);
+    transition:
+      transform 420ms var(--ease-out),
+      box-shadow 420ms var(--ease-out);
+  }
+  .card.deep .details {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 320ms ease 120ms,
+      transform 420ms var(--ease-out) 120ms;
+  }
+  .card.deep .card-arrow {
+    z-index: 2;
+  }
+
   /* Touch: no hover, so the arrow is a static affordance. */
   @media not ((hover: hover) and (pointer: fine)) {
     .card-arrow {
@@ -159,8 +355,20 @@ const inProgress = /progress/i.test(data.status);
     .card:hover,
     .card:has(.card-link:active),
     .card:hover .card-media img,
-    .card-arrow {
+    .card:hover .view-bar svg,
+    .view-bar,
+    .card-arrow,
+    .card.deep,
+    .details {
       transform: none !important;
+    }
+    /* The bar fades in instead of sliding. */
+    .view-bar {
+      opacity: 0;
+      transition: opacity 200ms ease;
+    }
+    .card:hover .view-bar {
+      opacity: 1;
     }
   }
 </style>
