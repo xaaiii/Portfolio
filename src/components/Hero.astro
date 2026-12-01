@@ -5,7 +5,7 @@ import RobotArm from './RobotArm.astro';
 // Load choreography (once per visit):
 //   eyebrow   decoration  fade              0ms
 //   name      lead        rise 16px         0ms  680ms
-//   pitch     support     rise 8px        120ms  520ms
+//   statement support     words light up one by one, 300ms → ~1.9s
 //   actions   support     rise 6px        200ms  520ms
 //   arm       lead (2)    lines draw in   150ms  ~1.2s (RobotArm)
 //   spec row  decoration  fade            320ms  420ms
@@ -13,6 +13,11 @@ import RobotArm from './RobotArm.astro';
 const [first, ...rest] = profile.name.split(' ');
 const last = rest.pop();
 const middle = rest.join(' ');
+// The statement plays once on load: each word brightens in reading order.
+const statement =
+  'Most of what I build sits where mechanics meets electronics: robots, small ESP32 gadgets, and the 3D-printed parts that hold them together.';
+const words = statement.split(' ');
+const accents = new Set(['robots', 'ESP32', '3D-printed']);
 const spec = [
   { k: 'Studying', v: profile.degree },
   { k: 'At', v: profile.school },
@@ -36,11 +41,16 @@ const spec = [
       >
         {first} {middle}<br />{last}<span class="text-accent" aria-hidden="true">.</span>
       </h1>
-      <p
-        class="enter mt-8 max-w-[30ch] text-xl leading-snug text-snow-2 sm:text-2xl"
-        style="--d: 120ms; --y: 8px; --dur: 520ms"
-      >
-        {profile.pitch}
+      <p class="statement mt-8 max-w-[34ch] text-xl leading-snug sm:text-2xl">
+        {
+          words.map((w, i) => (
+            <>
+              <span class:list={['w', { accent: accents.has(w.replace(/[^\w-]/g, '')) }]} style={`--i:${i}`}>
+                {w}
+              </span>{' '}
+            </>
+          ))
+        }
       </p>
       <div class="enter mt-10 flex flex-wrap gap-3" style="--d: 200ms; --y: 6px; --dur: 520ms">
         <a href="#projects" class="btn btn-accent">
@@ -89,6 +99,25 @@ const spec = [
     background-size: 48px 48px;
     mask-image: radial-gradient(ellipse 80% 70% at 70% 45%, #000 30%, transparent 80%);
     -webkit-mask-image: radial-gradient(ellipse 80% 70% at 70% 45%, #000 30%, transparent 80%);
+  }
+  /* Statement: words start dim and brighten in reading order, once, on load. */
+  .statement .w {
+    color: var(--color-snow);
+    animation: word-in 420ms var(--ease-out) both;
+    animation-delay: calc(300ms + var(--i) * 70ms);
+  }
+  .statement .accent {
+    color: var(--color-accent);
+  }
+  @keyframes word-in {
+    from {
+      opacity: 0.16;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .statement .w {
+      animation: none;
+    }
   }
   .arm-wrap {
     position: relative;

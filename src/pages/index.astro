@@ -1,7 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
-import Statement from '../components/Statement.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import FeaturedProject from '../components/FeaturedProject.astro';
 import ProjectGroup from '../components/ProjectGroup.astro';
@@ -22,11 +21,6 @@ const motifs = { robotics: 'arm', embedded: 'circuit', design: 'gear', fabricati
 
 <Base>
   <Hero />
-
-  <Statement
-    text="Most of what I build sits where mechanics meets electronics: robots, small ESP32 gadgets, and the 3D-printed parts that hold them together."
-    accentWords={['robots,', 'ESP32', '3D-printed']}
-  />
 
   <div id="projects">
     {featured && <FeaturedProject project={featured} />}
