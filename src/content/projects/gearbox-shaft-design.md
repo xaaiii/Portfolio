@@ -6,7 +6,7 @@ order: 1
 context: MCE323 Mechanical Design course project
 team: Team
 status: Complete
-role: "Stress-concentration factors (Kt, Kts): collected the chart data, fitted the equations and wrote the MATLAB code [ADD: confirm or expand]"
+role: "Stress-concentration factors (Kt, Kts): collected the chart data, fitted the equations and wrote the MATLAB code"
 tech:
   - MATLAB
   - Fatigue analysis
@@ -50,4 +50,4 @@ The workflow:
 
 ## My role
 
-I handled the stress-concentration steps: data collection for Kt and Kts, fitting the equations and the MATLAB code. [ADD: anything else you did]
+I handled the stress-concentration steps: data collection for Kt and Kts, fitting the equations and the MATLAB code.

@@ -6,7 +6,7 @@ order: 5
 context: MCE 313L Engineering Measurements
 team: Team
 status: Complete, won Best Design
-role: "[ADD: your part: mechanical design, circuit, or coding and calibration]"
+role: ""
 tech:
   - Strain gauge (quarter Wheatstone bridge)
   - INA122P instrumentation amplifier
@@ -65,7 +65,3 @@ The beam's size was chosen by simulating different configurations in MATLAB and 
 - **A tiny, noisy signal.** A single strain gauge outputs microvolts, and touching a wire was enough to shift the reading. Gain, hardware filtering, software averaging and soldered strain-gauge leads made the output stable.
 - **Circuits that worked on paper but not on the bench.** Some days the same circuit would stop working. We learned that connection quality, shielding and component placement matter as much as the diagram.
 - **Heat drift.** The 5 V excitation heats the gauge, and a quarter bridge has nothing to cancel that out, so the zero point drifts. We recalibrated before each set of trials. The next version would use a half or full bridge for temperature compensation.
-
-## My role
-
-[ADD: what you personally did: mechanical design and strain analysis, the circuit, or the coding and calibration]

@@ -34,7 +34,8 @@ const facts = [
   { k: 'Team', v: data.team === 'Team' ? 'Team project' : 'Solo' },
   { k: 'Status', v: data.status },
   // Skip a fact that just repeats another (e.g. role and context both "Personal build").
-].filter((f, i, all) => all.findIndex((o) => o.v === f.v) === i);
+  // Skip a blank fact (e.g. a role not written yet).
+].filter((f, i, all) => f.v && all.findIndex((o) => o.v === f.v) === i);
 const home = url('/');
 ---
 

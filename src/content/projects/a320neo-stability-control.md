@@ -6,7 +6,7 @@ order: 2
 context: ASE415 Aircraft Stability and Control
 team: Team
 status: Complete
-role: "[ADD: your part of the analysis; change team to Personal if it was solo]"
+role: ""
 tech:
   - CAD modelling
   - MATLAB
@@ -44,7 +44,3 @@ A stability and control study of the Airbus A320neo:
 | Static margin | 36.03% MAC | 5.09% MAC |
 
 With the smaller tail, the centre of gravity sits **17.88 m** from the nose and the stick-fixed neutral point **17.653 m** from the nose.
-
-## My role
-
-[ADD: what you personally did: CAD, MATLAB code, the printed model]

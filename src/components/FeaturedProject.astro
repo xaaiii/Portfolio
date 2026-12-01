@@ -16,7 +16,7 @@ const facts = [
   { k: 'Context', v: data.context },
   { k: 'Role', v: data.role },
   { k: 'Status', v: data.status },
-];
+].filter((f) => f.v);
 ---
 
 <section class="feature on-night" data-feature aria-labelledby="featured-title">

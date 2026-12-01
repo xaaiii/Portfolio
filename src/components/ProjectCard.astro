@@ -54,7 +54,7 @@ const inProgress = /progress/i.test(data.status);
     <p class="details-summary"><Text value={data.summary} /></p>
     <dl class="details-facts">
       <div><dt>Context</dt><dd><Text value={data.context} /></dd></div>
-      <div><dt>My role</dt><dd><Text value={data.role} /></dd></div>
+      {data.role && <div><dt>My role</dt><dd><Text value={data.role} /></dd></div>}
       <div><dt>Status</dt><dd><Text value={data.status} /></dd></div>
     </dl>
     {

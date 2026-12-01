@@ -6,7 +6,7 @@ order: 2
 context: Robotics course
 team: Team
 status: Complete
-role: "[ADD: your role on the team]"
+role: ""
 tech:
   - WLKATA Mirobot
   - MATLAB
@@ -25,13 +25,5 @@ gallery:
 
 A model of the WLKATA Mirobot 6-axis arm in MATLAB using Peter Corke's Robotics Toolbox, used to control the real arm through two tasks (both shown in the videos above):
 
-- **Pick-and-place:** the arm uses its suction cup to pick up blue, red and green cubes and move them to new positions on the work grid. [ADD: how the positions were planned]
-- **Writing:** with a marker in its gripper, the arm writes letters on paper. [ADD: what it wrote and how the path was generated]
-
-## My role
-
-[ADD: what you personally did on the team]
-
-## Challenges I solved
-
-[ADD: one or two real problems and how you solved them]
+- **Pick-and-place:** the arm uses its suction cup to pick up blue, red and green cubes and move them to new positions on the work grid.
+- **Writing:** with a marker in its gripper, the arm writes letters on paper.

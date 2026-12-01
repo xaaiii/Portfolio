@@ -7,7 +7,7 @@ order: 1
 context: Senior design project (MCE 490/491) + undergraduate research grant proposal
 team: Team
 status: In progress. Design and analysis done (MCE 490), prototype being built (MCE 491)
-role: "Researched the cable-driven positioning mechanism [ADD: anything else you did]"
+role: "Researched the cable-driven positioning mechanism"
 tech:
   - Cable-driven parallel robot
   - Autodesk Inventor
@@ -68,7 +68,7 @@ The team picked the concept with a House of Quality and weighted comparisons, th
 
 ## My role
 
-I researched the **cable mechanism**: how cable-driven robots position a tool, and how to keep a cable carriage controllable and above the crop. That research fed into the team's decision to keep the cables overhead for x–y positioning and add a separate vertical axis to reach the stem. [ADD: anything else you designed, calculated or modelled]
+I researched the **cable mechanism**: how cable-driven robots position a tool, and how to keep a cable carriage controllable and above the crop. That research fed into the team's decision to keep the cables overhead for x–y positioning and add a separate vertical axis to reach the stem.
 
 ## What's next (MCE 491)
 

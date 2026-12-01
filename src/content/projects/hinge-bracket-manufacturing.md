@@ -6,7 +6,7 @@ order: 1
 context: MCE 216L manufacturing lab, Spring 2024
 team: Team
 status: Complete
-role: "[ADD: your part of the project]"
+role: ""
 tech:
   - Technical drawing
   - TIG welding
@@ -46,7 +46,3 @@ We compared both routes and chose welding. The bracket needs precise mounting ho
 
 - Measured with a vernier caliper (±0.02 mm) and a steel rule (±0.1 mm).
 - Produced the final sketch, separate drawings of the top and bottom parts, a section view, and the weld symbols (TIG, 28/10).
-
-## My role
-
-[ADD: what you personally did on the team]

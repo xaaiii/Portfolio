@@ -33,5 +33,3 @@ We found it precise but smoother than the gauges and pipes, and the best part wa
 - HSE training and new-trainee onboarding
 - Tours of Boeing and Airbus aircraft in the hangar
 - An Engineering Enquiry: tracing a cracked channel on a forward wing panel to its exact part number through the AIPC and engineering drawings
-
-[ADD: anything else you want to say about this project]

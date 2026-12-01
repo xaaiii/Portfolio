@@ -6,7 +6,7 @@ order: 4
 context: MCE 466L Introduction to Mechatronics Lab, Fall 2026
 team: Team
 status: Complete
-role: "Built, wired and programmed the robot with one teammate [ADD: anything you did yourself]"
+role: "Built, wired and programmed the robot with one teammate"
 tech:
   - Arduino UNO R4 WiFi
   - Arduino Cloud

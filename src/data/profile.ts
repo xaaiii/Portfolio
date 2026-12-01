@@ -18,7 +18,6 @@ export const profile = {
   about: [
     'I’m a final-year mechanical engineering student at the American University of Sharjah, graduating in Spring 2027.',
     'Outside class I’ve worked on an electric Formula SAE chassis and suspension, interned on a robotics R&D team and at an aircraft MRO, and I support students and staff as a Junior IT Assistant with AUS Campus IT.',
-    '[ADD: one or two sentences in your own voice: what you enjoy most, what you want to work on next]',
   ],
 };
 
@@ -59,7 +58,6 @@ export const skills = [
       'C Programming & MATLAB',
       'Materials Science, Mechanics of Materials',
       'Robotics; Mechatronics lab',
-      '[ADD: other relevant courses]',
     ],
   },
 ];

@@ -6,7 +6,7 @@ order: 1
 context: Dubai Techbots League SumoX-26 (Team Hiro, T020)
 team: Team
 status: Competed, won Best Mechanical Design
-role: "[ADD: your part of the build]"
+role: ""
 tech:
   - Arduino UNO Q
   - Cytron SmartDriveDuo-30 (MDDS30)
@@ -50,7 +50,3 @@ The chassis had to be light, strong and manufacturable, with every part fitting 
 ## What we learned
 
 A part's specs only tell part of the story. Size, shaft, weight, current draw and reliability all have to be checked against the rest of the design before committing. Test every subsystem on the bench rather than trusting the datasheet. Wedge geometry, weight distribution and traction matter as much as raw power. And keep spare parts and a quick way to rebuild.
-
-## My role
-
-[ADD: what you personally did on the team, e.g. CAD, wiring, code]
