@@ -57,8 +57,9 @@ export const experience = [
 ];
 
 export const achievements = [
+  { title: 'Best Mechanical Design', detail: 'Dubai Techbots League SumoX-26, with Team Hiro’s 3 kg sumo robot.' },
   { title: 'Pi Tau Sigma', detail: 'Mechanical Engineering Honour Society, inducted for academic excellence.' },
-  { title: 'Best Design, Digital Scale', detail: 'Strain-gauge digital scale with a 3D-printed handle.' },
+  { title: 'Best Design, Digital Luggage Scale', detail: 'Strain-gauge luggage scale with a 3D-printed handle (MCE 313L).' },
   { title: 'Inventor & AutoCAD Workshop', detail: 'Two-day course in 2D and 3D modelling at AUS.' },
   { title: 'ANSYS Workshop', detail: 'Simulating fluid flow around rigid bodies.' },
 ];
