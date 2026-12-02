@@ -4,10 +4,10 @@ import { url } from '../lib/site';
 
 const home = url('/');
 const links = [
-  { id: 'projects', label: 'Projects', mobile: true },
-  { id: 'experience', label: 'Experience', mobile: false },
-  { id: 'about', label: 'About', mobile: false },
-  { id: 'contact', label: 'Contact', mobile: true },
+  { id: 'projects', label: 'Projects' },
+  { id: 'experience', label: 'Experience' },
+  { id: 'about', label: 'About' },
+  { id: 'contact', label: 'Contact' },
 ];
 ---
 
@@ -17,11 +17,12 @@ const links = [
       <span aria-hidden="true" class="brand-mark"></span>
       <span>{profile.name}</span>
     </a>
-    <nav aria-label="Primary" class="relative">
+    <!-- Wide screens: every link sits in the bar. -->
+    <nav aria-label="Primary" class="relative hidden md:block">
       <ul class="flex items-center">
         {
           links.map((l) => (
-            <li class={l.mobile ? '' : 'hidden md:block'}>
+            <li>
               <a href={`${home}#${l.id}`} class="nav-link" data-nav={l.id}>
                 {l.label}
               </a>
@@ -31,7 +32,29 @@ const links = [
       </ul>
       <span class="nav-indicator" aria-hidden="true"></span>
     </nav>
+
+    <!-- Phones: the name leaves no room, so the links open from a Menu button. -->
+    <button type="button" class="menu-btn md:hidden" aria-expanded="false" aria-controls="mobile-menu" data-menu-btn>
+      <span>Menu</span>
+      <svg class="icon-open" aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 4.5h10M2 9.5h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      <svg class="icon-close" aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="m3 3 8 8m0-8-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
   </div>
+
+  <nav id="mobile-menu" aria-label="Primary" class="menu-panel md:hidden" data-menu hidden>
+    <ul>
+      {
+        links.map((l) => (
+          <li>
+            <a href={`${home}#${l.id}`} class="menu-link" data-nav-mobile={l.id}>
+              {l.label}
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10m0 0L8 3m4 4-4 4" stroke="currentColor" stroke-width="1.6"/></svg>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
 </header>
 
 <script>
@@ -44,7 +67,10 @@ const links = [
     .map((l) => document.getElementById(l.dataset.nav!))
     .filter((s): s is HTMLElement => !!s);
 
+  const mobileLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-nav-mobile]')];
+
   function moveTo(id: string | null) {
+    mobileLinks.forEach((l) => l.toggleAttribute('aria-current', l.dataset.navMobile === id));
     if (!indicator || !nav) return;
     const link = links.find((l) => l.dataset.nav === id && l.offsetParent !== null);
     links.forEach((l) => l.removeAttribute('aria-current'));
@@ -80,6 +106,39 @@ const links = [
     sections.forEach((s) => io.observe(s));
     addEventListener('resize', () => moveTo(links.find((l) => l.hasAttribute('aria-current'))?.dataset.nav ?? null));
   }
+
+  // Phone menu: opens under the bar; closes on a link tap, Escape, or a tap elsewhere.
+  const menuBtn = document.querySelector<HTMLButtonElement>('[data-menu-btn]');
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+  let closeTimer = 0;
+
+  function setMenu(open: boolean) {
+    if (!menuBtn || !menu) return;
+    clearTimeout(closeTimer);
+    menuBtn.setAttribute('aria-expanded', String(open));
+    if (open) {
+      menu.hidden = false;
+      requestAnimationFrame(() => menu.classList.add('open'));
+    } else {
+      menu.classList.remove('open');
+      // Wait for the fade before hiding it from taps and screen readers.
+      closeTimer = window.setTimeout(() => (menu.hidden = true), 180);
+    }
+  }
+  menuBtn?.addEventListener('click', () => setMenu(menuBtn.getAttribute('aria-expanded') !== 'true'));
+  menu?.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('a')) setMenu(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menuBtn?.getAttribute('aria-expanded') === 'true') {
+      setMenu(false);
+      menuBtn.focus();
+    }
+  });
+  document.addEventListener('click', (e) => {
+    const t = e.target as Node;
+    if (menuBtn?.getAttribute('aria-expanded') === 'true' && !menu?.contains(t) && !menuBtn.contains(t)) setMenu(false);
+  });
 </script>
 
 <style>
@@ -166,9 +225,95 @@ const links = [
       transform 320ms var(--ease-in-out),
       opacity 200ms ease;
   }
+  .site-header {
+    flex-direction: column;
+    align-items: center;
+  }
+  .menu-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.75rem;
+    padding: 0 0.95rem;
+    border-radius: 999px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-ink);
+    background: rgb(169 200 245 / 0.45);
+    transition: transform 160ms var(--ease-out), background-color 160ms ease;
+  }
+  .menu-btn:active {
+    transform: scale(0.96);
+  }
+  /* Scoped styles beat Tailwind's md:hidden, so hide the phone menu here too. */
+  @media (min-width: 48rem) {
+    .menu-btn,
+    .menu-panel {
+      display: none;
+    }
+  }
+  .menu-btn .icon-close,
+  .menu-btn[aria-expanded='true'] .icon-open {
+    display: none;
+  }
+  .menu-btn[aria-expanded='true'] .icon-close {
+    display: block;
+  }
+  .menu-panel {
+    pointer-events: auto;
+    width: 100%;
+    margin-top: 0.5rem;
+    padding: 0.4rem;
+    border-radius: 20px;
+    background: rgb(255 255 255 / 0.92);
+    border: 1px solid rgb(20 21 23 / 0.08);
+    backdrop-filter: blur(16px) saturate(150%);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    box-shadow: 0 18px 40px -18px rgb(20 21 23 / 0.35);
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+    transform-origin: top right;
+    transition:
+      opacity 180ms ease,
+      transform 180ms var(--ease-out);
+  }
+  .menu-panel.open {
+    opacity: 1;
+    transform: none;
+  }
+  .menu-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 3.25rem;
+    padding: 0 1rem;
+    border-radius: 14px;
+    font-size: 1.125rem;
+    font-weight: 400;
+    letter-spacing: -0.01em;
+    color: var(--color-ink);
+  }
+  .menu-link svg {
+    color: var(--color-ink-3);
+  }
+  .menu-link:active {
+    background: var(--color-sunk);
+  }
+  .menu-link[aria-current] {
+    background: rgb(169 200 245 / 0.35);
+  }
+  .menu-link[aria-current] svg {
+    color: var(--color-ink);
+  }
   @media (prefers-reduced-motion: reduce) {
     .nav-indicator {
       transition: opacity 200ms ease;
+    }
+    .menu-panel {
+      transform: none;
+    }
+    .menu-btn:active {
+      transform: none;
     }
   }
 </style>
