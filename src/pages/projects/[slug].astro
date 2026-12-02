@@ -143,7 +143,7 @@ const home = url('/');
           </div>
         </aside>
         <!-- min-w-0 lets wide tables scroll inside the column instead of widening the page on phones. -->
-        <div class="prose min-w-0 md:col-span-9" data-prose>
+        <div class="prose min-w-0 md:col-span-9" data-flow-children>
           <Content />
         </div>
       </div>
@@ -202,10 +202,7 @@ const home = url('/');
 <script>
   // Reading the write-up. One scroll handler drives three things:
   //   the progress bar, the "On this page" highlight, and the category drawing (--p).
-  // Separately, each block of the write-up rises into place as it scrolls in.
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const writeup = document.querySelector<HTMLElement>('[data-writeup]');
-  const prose = document.querySelector<HTMLElement>('[data-prose]');
   const bar = document.querySelector<HTMLElement>('[data-progress]');
   const motif = document.querySelector<HTMLElement>('[data-motif]');
   const tocLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc]')];
@@ -226,15 +223,6 @@ const home = url('/');
     // Also with reduced motion: there the drawing only draws and fades in (no swinging or sliding).
     if (motif) motif.style.setProperty('--p', p.toFixed(4));
 
-    // Hidden write-up blocks: keep track of which side of the screen they're on,
-    // even after a jump (a section link) skips straight past them.
-    if (prose) {
-      for (const el of prose.children) {
-        if (el.classList.contains('in')) continue;
-        el.classList.toggle('above', el.getBoundingClientRect().bottom < innerHeight / 2);
-      }
-    }
-
     let current: string | null = null;
     for (const h of heads) if (h.getBoundingClientRect().top < innerHeight * 0.35) current = h.id;
     tocLinks.forEach((a) => a.toggleAttribute('aria-current', a.dataset.toc === current));
@@ -242,34 +230,7 @@ const home = url('/');
   addEventListener('scroll', () => (frame ||= requestAnimationFrame(update)), { passive: true });
   addEventListener('resize', () => (frame ||= requestAnimationFrame(update)));
   update();
-
-  // Each block of the write-up flows in as it enters the screen and out as it
-  // leaves, in both scroll directions: it rises in from below and lifts away at
-  // the top. With reduced motion it only fades (CSS).
-  if (prose && 'IntersectionObserver' in window) {
-    const blocks = [...prose.children] as HTMLElement[];
-    // Blocks already on screen at load start shown, so nothing flashes on arrival.
-    blocks.forEach((b) => {
-      const r = b.getBoundingClientRect();
-      if (r.top < innerHeight && r.bottom > 0) b.classList.add('in');
-      else if (r.bottom <= 0) b.classList.add('above');
-      b.classList.add('rise');
-    });
-    const io = new IntersectionObserver(
-      (entries) => {
-        for (const e of entries) {
-          const el = e.target as HTMLElement;
-          el.classList.toggle('in', e.isIntersecting);
-          // Out of view: remember which edge it left by, so it lifts up or sinks down.
-          if (!e.isIntersecting) el.classList.toggle('above', e.boundingClientRect.top < 0);
-          else el.classList.remove('above');
-        }
-      },
-      // A band slightly inside the screen, so blocks finish fading just before the edges.
-      { rootMargin: '-6% 0px -8% 0px' },
-    );
-    blocks.forEach((b) => io.observe(b));
-  }
+  // The write-up's blocks flow in and out with the site-wide flow (data-flow-children, Base.astro).
 </script>
 
 <style>
@@ -461,26 +422,9 @@ const home = url('/');
     transform-origin: 0 50%;
   }
 
-  /* Write-up blocks flow in from below and out over the top as you scroll. */
-  .prose > :global(.rise) {
-    opacity: 0;
-    transform: translateY(22px);
-    filter: blur(2px);
-    transition:
-      opacity 550ms ease,
-      transform 750ms var(--ease-out),
-      filter 550ms ease;
-  }
-  .prose > :global(.rise.above) {
-    transform: translateY(-22px);
-  }
-  .prose > :global(.rise.in) {
-    opacity: 1;
-    transform: none;
-    filter: none;
-  }
-  /* Section headings: the rule above draws in from the left. */
-  .prose > :global(h2.rise) {
+  /* Write-up blocks flow in and out with the site-wide .flow (global.css).
+     Section headings also draw the blue bar over their rule as they arrive. */
+  .prose > :global(h2.flow) {
     background-size: 0 2px;
     transition:
       opacity 550ms ease,
@@ -488,16 +432,11 @@ const home = url('/');
       filter 550ms ease,
       background-size 900ms var(--ease-out) 150ms;
   }
-  .prose > :global(h2.rise.in) {
+  .prose > :global(h2.flow.in) {
     background-size: 3rem 2px;
   }
   @media (prefers-reduced-motion: reduce) {
-    .prose > :global(.rise) {
-      transform: none !important;
-      filter: none !important;
-      transition: opacity 600ms ease !important;
-    }
-    .prose > :global(h2.rise) {
+    .prose > :global(h2.flow) {
       background-size: 3rem 2px;
     }
   }

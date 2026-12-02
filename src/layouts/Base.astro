@@ -107,5 +107,63 @@ const {
       // iOS Safari only applies :active (our press feedback) when a touch listener exists.
       document.addEventListener('touchstart', () => {}, { passive: true });
     </script>
+
+    <script>
+      // Flow: blocks marked data-flow (or every child of a data-flow-children
+      // container) rise in as they enter the screen and lift away as they leave,
+      // in both scroll directions. Styles are in global.css; with reduced motion
+      // they only fade. Without JS nothing is hidden.
+      const flows = [
+        ...document.querySelectorAll<HTMLElement>('[data-flow], [data-flow-children] > *'),
+      ];
+
+      if (flows.length && 'IntersectionObserver' in window) {
+        // Already on screen at load: start shown, so nothing flashes on arrival.
+        flows.forEach((el) => {
+          const r = el.getBoundingClientRect();
+          if (r.top < innerHeight && r.bottom > 0) el.classList.add('in');
+          else if (r.bottom <= 0) el.classList.add('above');
+          el.classList.add('flow');
+        });
+
+        const io = new IntersectionObserver(
+          (entries) => {
+            // Blocks arriving together (a row of cards) follow each other in, 70 ms apart.
+            let k = 0;
+            for (const e of entries) {
+              const el = e.target as HTMLElement;
+              if (e.isIntersecting) {
+                el.style.transitionDelay = `${Math.min(k++, 5) * 70}ms`;
+                el.classList.remove('above');
+                el.classList.add('in');
+              } else {
+                el.style.transitionDelay = '';
+                el.classList.remove('in');
+                // Remember the edge it left by, so it lifts up or sinks down.
+                el.classList.toggle('above', e.boundingClientRect.top < 0);
+              }
+            }
+          },
+          { rootMargin: '-6% 0px -8% 0px' },
+        );
+        flows.forEach((el) => io.observe(el));
+
+        // Blocks skipped over by a jump (a nav link) never cross the band, so keep
+        // their side of the screen up to date while scrolling.
+        let frame = 0;
+        addEventListener(
+          'scroll',
+          () =>
+            (frame ||= requestAnimationFrame(() => {
+              frame = 0;
+              for (const el of flows) {
+                if (el.classList.contains('in')) continue;
+                el.classList.toggle('above', el.getBoundingClientRect().bottom < innerHeight / 2);
+              }
+            })),
+          { passive: true },
+        );
+      }
+    </script>
   </body>
 </html>

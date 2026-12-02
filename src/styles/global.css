@@ -362,6 +362,33 @@
   }
 }
 
+/* Flow (script in Base.astro): blocks rise in from below and lift out over the
+   top as they enter and leave the screen. Reduced motion: a fade only. */
+.flow {
+  opacity: 0;
+  transform: translateY(22px);
+  filter: blur(2px);
+  transition:
+    opacity 550ms ease,
+    transform 750ms var(--ease-out),
+    filter 550ms ease;
+}
+.flow.above {
+  transform: translateY(-22px);
+}
+.flow.in {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .flow {
+    transform: none !important;
+    filter: none !important;
+    transition: opacity 600ms ease !important;
+  }
+}
+
 /* Thin, oversized headings, like the reference. Unlayered so it wins over
    font-weight utilities on individual headings. */
 h1,
