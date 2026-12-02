@@ -41,7 +41,7 @@ const home = url('/');
 
 <Base title={`${data.title} · Zirel Jed M. Manguiat`} description={data.summary.replace(/\[ADD:[^\]]*\]/g, '').trim()}>
   <article>
-    <header class="on-night bg-night text-snow">
+    <header class="sky text-snow">
       <div class="mx-auto max-w-6xl px-4 pb-14 pt-24 sm:px-6 sm:pb-20 sm:pt-28">
         <a href={`${home}#projects`} class="back-link">
           <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M12 7H2m0 0 4-4M2 7l4 4" stroke="currentColor" stroke-width="1.6"/></svg>
@@ -191,7 +191,6 @@ const home = url('/');
     font-family: var(--font-mono);
     font-size: 0.75rem;
     letter-spacing: 0.03em;
-    text-transform: uppercase;
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     transition:
@@ -229,7 +228,6 @@ const home = url('/');
     min-height: 2.75rem;
     font-family: var(--font-mono);
     font-size: 0.75rem;
-    text-transform: uppercase;
     letter-spacing: 0.03em;
     color: var(--color-snow-2);
     transition: color 160ms ease;

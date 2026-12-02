@@ -122,7 +122,7 @@ const tools = [
     display: flex;
     align-items: center;
     font-family: var(--font-display);
-    font-weight: 700;
+    font-weight: 300;
     font-size: clamp(1.75rem, 4vw, 3rem);
     letter-spacing: -0.03em;
     line-height: 1;
@@ -130,7 +130,7 @@ const tools = [
   }
   .item.outline {
     color: transparent;
-    -webkit-text-stroke: 1.5px var(--color-ink);
+    -webkit-text-stroke: 1px var(--color-ink);
   }
   /* A small square separator after every item, including the last, so the loop joins cleanly. */
   .item::after {
@@ -148,7 +148,7 @@ const tools = [
     position: absolute;
     inset: 0 0 0 auto;
     width: 7rem;
-    background: linear-gradient(to right, rgb(242 165 65 / 0), var(--color-accent) 55%);
+    background: linear-gradient(to right, rgb(169 200 245 / 0), var(--color-accent) 55%);
     pointer-events: none;
   }
   .strip-toggle {

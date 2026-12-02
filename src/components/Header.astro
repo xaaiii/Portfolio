@@ -35,7 +35,7 @@ const links = [
 </header>
 
 <script>
-  // Scrollspy: slide the amber indicator under the section you're reading,
+  // Scrollspy: slide the blue indicator under the section you're reading,
   // and mark that link aria-current. One observer; transform-only motion.
   const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-nav]')];
   const indicator = document.querySelector<HTMLElement>('.nav-indicator');
@@ -102,12 +102,13 @@ const links = [
     height: 3.5rem;
     padding: 0 0.5rem 0 1.1rem;
     border-radius: 999px;
-    background: rgb(22 24 29 / 0.9);
-    border: 1px solid rgb(244 242 238 / 0.1);
-    color: var(--color-snow);
-    backdrop-filter: blur(14px) saturate(140%);
-    -webkit-backdrop-filter: blur(14px) saturate(140%);
-    box-shadow: 0 10px 30px -12px rgb(0 0 0 / 0.45);
+    /* Light frosted bar that reads on the sky hero, paper and dark bands. */
+    background: rgb(255 255 255 / 0.74);
+    border: 1px solid rgb(20 21 23 / 0.08);
+    color: var(--color-ink);
+    backdrop-filter: blur(16px) saturate(150%);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
+    box-shadow: 0 10px 30px -14px rgb(20 21 23 / 0.25);
   }
   .brand {
     display: inline-flex;
@@ -115,16 +116,16 @@ const links = [
     gap: 0.6rem;
     min-height: 2.75rem;
     font-family: var(--font-display);
-    font-weight: 600;
+    font-weight: 500;
     font-size: 1rem;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
     white-space: nowrap;
   }
   .brand-mark {
-    width: 0.6rem;
-    height: 0.6rem;
-    background: var(--color-accent);
-    border-radius: 2px;
+    width: 0.65rem;
+    height: 0.65rem;
+    background: var(--color-accent-2);
+    border-radius: 50%;
   }
   @media (max-width: 520px) {
     .brand {
@@ -139,19 +140,17 @@ const links = [
     align-items: center;
     min-height: 2.75rem;
     padding: 0 0.7rem;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
-    color: var(--color-snow-2);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    color: var(--color-ink-3);
     transition: color 160ms ease;
   }
   .nav-link[aria-current] {
-    color: var(--color-snow);
+    color: var(--color-ink);
   }
   @media (hover: hover) and (pointer: fine) {
     .nav-link:hover {
-      color: var(--color-snow);
+      color: var(--color-ink);
     }
   }
   .nav-indicator {
@@ -161,7 +160,7 @@ const links = [
     height: 2px;
     width: 1px;
     transform-origin: 0 50%;
-    background: var(--color-accent);
+    background: var(--color-accent-2);
     opacity: 0;
     transition:
       transform 320ms var(--ease-in-out),

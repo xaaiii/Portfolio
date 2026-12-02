@@ -172,7 +172,7 @@ const of = String(total).padStart(2, '0');
     background: var(--color-paper);
   }
   .chapter.prev-amber {
-    background: #f6e2c3;
+    background: #c9d8f1;
   }
   .chapter {
     overflow: clip; /* the rising band never adds extra scroll space */
@@ -203,7 +203,7 @@ const of = String(total).padStart(2, '0');
     height: 36rem;
     margin: -18rem 0 0 -18rem;
     border-radius: 50%;
-    background: radial-gradient(circle, rgb(242 165 65 / 0.13), rgb(242 165 65 / 0) 62%);
+    background: radial-gradient(circle, rgb(169 200 245 / 0.14), rgb(169 200 245 / 0) 62%);
     opacity: 0;
     pointer-events: none;
     transition: opacity 400ms ease;
@@ -219,12 +219,13 @@ const of = String(total).padStart(2, '0');
     background: var(--color-paper);
     color: var(--color-ink);
   }
+  /* "amber" is now the sky band: the hero's blue-to-peach gradient. */
   .theme-amber {
-    background: #f6e2c3;
+    background: linear-gradient(180deg, #c9d8f1 0%, #e1e6ef 55%, #f1e6dc 100%);
     color: var(--color-ink);
   }
   .theme-amber .label {
-    color: #5c4a30;
+    color: #4a5462;
   }
 
   .group-head {
@@ -236,12 +237,12 @@ const of = String(total).padStart(2, '0');
     right: 7rem;
     top: -2.25rem;
     font-family: var(--font-display);
-    font-weight: 700;
+    font-weight: 200;
     font-size: clamp(8rem, 20vw, 16rem);
     line-height: 1;
     letter-spacing: -0.06em;
     color: transparent;
-    -webkit-text-stroke: 1.5px var(--ghost, var(--color-ink));
+    -webkit-text-stroke: 1px var(--ghost, var(--color-ink));
     opacity: 0.16;
     pointer-events: none;
     user-select: none;
@@ -260,7 +261,7 @@ const of = String(total).padStart(2, '0');
     margin-top: 1rem;
     height: 2px;
   }
-  /* Faint full-width rail behind the amber fill. */
+  /* Faint full-width rail behind the blue fill. */
   .progress::before {
     content: '';
     position: absolute;
@@ -271,7 +272,7 @@ const of = String(total).padStart(2, '0');
   .progress span {
     position: absolute;
     inset: 0;
-    background: var(--color-accent);
+    background: var(--color-accent-2);
     transform: scaleX(0);
     transform-origin: 0 50%;
   }

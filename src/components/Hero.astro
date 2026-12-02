@@ -26,22 +26,22 @@ const spec = [
 ];
 ---
 
-<section aria-labelledby="hero-title" class="hero on-night">
+<section aria-labelledby="hero-title" class="hero">
   <div class="hero-grid" aria-hidden="true"></div>
   <div class="relative mx-auto grid w-full max-w-6xl gap-10 px-4 pt-28 sm:px-6 sm:pt-36 lg:grid-cols-12 lg:gap-6">
     <div class="lg:col-span-7">
       <p class="label enter-fade flex items-center gap-2">
-        <span class="size-1.5 rounded-full bg-accent" aria-hidden="true"></span>
+        <span class="size-1.5 rounded-full bg-accent-2" aria-hidden="true"></span>
         Mechanical Engineering · Final year
       </p>
       <h1
         id="hero-title"
-        class="enter mt-6 text-[clamp(3.1rem,12vw,7.25rem)] font-semibold leading-[0.92] tracking-[-0.04em] text-snow lg:text-[clamp(3rem,7.4vw,7.25rem)]"
+        class="enter mt-6 text-[clamp(3.4rem,13vw,8rem)] leading-[0.9] tracking-[-0.055em] text-snow lg:text-[clamp(3.5rem,8.2vw,8.5rem)]"
         style="--y: 16px; --dur: 680ms"
       >
-        {first} {middle}<br />{last}<span class="text-accent" aria-hidden="true">.</span>
+        {first} {middle}<br />{last}
       </h1>
-      <p class="statement mt-8 max-w-[34ch] text-xl leading-snug sm:text-2xl">
+      <p class="statement mt-8 max-w-[34ch] text-xl font-light leading-snug tracking-[-0.015em] sm:text-2xl">
         {
           words.map((w, i) => (
             <>
@@ -57,7 +57,7 @@ const spec = [
           See projects
           <svg class="nudge-down" aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 2v10m0 0 4-4m-4 4L3 8" stroke="currentColor" stroke-width="1.8"/></svg>
         </a>
-        <a href="#contact" class="btn btn-ghost">Contact</a>
+        <a href="#contact" class="btn btn-secondary">Contact</a>
       </div>
     </div>
 
@@ -79,10 +79,20 @@ const spec = [
 </section>
 
 <style>
+  /* Sky hero: a pale blue-to-peach gradient with dark text. The "snow" and
+     "night" tokens are remapped here so the hero's children (and the robot
+     arm) draw in ink on the light sky without their own changes. */
   .hero {
+    --color-snow: var(--color-ink);
+    --color-snow-2: var(--color-ink-2);
+    --color-snow-3: #4f5864;
+    --color-night: #dfe7f3;
+    --color-night-2: rgb(255 255 255 / 0.55);
+    --color-rule: rgb(20 21 23 / 0.14);
+    --color-rule-strong: rgb(20 21 23 / 0.3);
     position: relative;
     overflow: hidden;
-    background: var(--color-night);
+    background: linear-gradient(180deg, var(--color-sky-top) 0%, #b9cdee 38%, #e3e4ea 70%, var(--color-sky-bottom) 100%);
     color: var(--color-snow);
     min-height: 100svh;
     display: flex;
@@ -94,8 +104,8 @@ const spec = [
     position: absolute;
     inset: 0;
     background-image:
-      linear-gradient(to right, rgb(244 242 238 / 0.05) 1px, transparent 1px),
-      linear-gradient(to bottom, rgb(244 242 238 / 0.05) 1px, transparent 1px);
+      linear-gradient(to right, rgb(255 255 255 / 0.22) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.22) 1px, transparent 1px);
     background-size: 48px 48px;
     mask-image: radial-gradient(ellipse 80% 70% at 70% 45%, #000 30%, transparent 80%);
     -webkit-mask-image: radial-gradient(ellipse 80% 70% at 70% 45%, #000 30%, transparent 80%);
@@ -107,7 +117,7 @@ const spec = [
     animation-delay: calc(300ms + var(--i) * 70ms);
   }
   .statement .accent {
-    color: var(--color-accent);
+    color: #2f5ea8;
   }
   @keyframes word-in {
     from {
@@ -120,6 +130,8 @@ const spec = [
     }
   }
   .arm-wrap {
+    /* Deeper blue for the arm's accent strokes so they show on the sky. */
+    --color-accent: #2f5ea8;
     position: relative;
     max-width: 30rem;
     width: 100%;

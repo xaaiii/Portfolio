@@ -14,7 +14,7 @@ const rows = [
 <section aria-labelledby="contact-title" id="contact" class="contact">
   <div class="mx-auto max-w-6xl px-4 py-24 sm:px-6 sm:py-32">
     <p class="label !text-ink"><span class="idx">04</span> / Contact</p>
-    <h2 id="contact-title" class="mt-6 text-[clamp(3rem,10vw,8rem)] font-semibold leading-[0.92] tracking-[-0.045em]">
+    <h2 id="contact-title" class="mt-6 text-[clamp(3rem,10vw,8rem)] leading-[0.92] tracking-[-0.055em]">
       Let’s talk<br />about a role.
     </h2>
     <p class="mt-8 max-w-[40ch] text-xl text-ink/80">
@@ -66,8 +66,9 @@ const rows = [
 </section>
 
 <style>
+  /* Closes the page on the same blue-to-peach sky as the hero. */
   .contact {
-    background: var(--color-accent);
+    background: linear-gradient(180deg, var(--color-sky-top) 0%, #b9cdee 45%, #e3e4ea 80%, var(--color-sky-bottom) 100%);
     color: var(--color-ink);
   }
   .idx {
@@ -85,11 +86,11 @@ const rows = [
     justify-content: space-between;
     gap: 1rem;
     padding: 1.25rem 1.5rem;
-    border-radius: 999px;
+    border-radius: 10px;
     background: var(--color-ink);
     color: var(--color-snow);
     font-family: var(--font-display);
-    font-weight: 600;
+    font-weight: 350;
     font-size: clamp(1.05rem, 3.4vw, 2rem);
     letter-spacing: -0.02em;
     transition: transform 200ms var(--ease-out);
@@ -104,7 +105,7 @@ const rows = [
     place-items: center;
     width: 3rem;
     height: 3rem;
-    border-radius: 999px;
+    border-radius: 6px;
     background: var(--color-accent);
     color: var(--color-ink);
     transition: transform 220ms var(--ease-out);

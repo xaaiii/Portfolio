@@ -1,33 +1,39 @@
 @import 'tailwindcss';
 
 @theme {
-  /* Light ground */
-  --color-paper: #f4f2ee;
-  --color-card: #fdfcfa;
-  --color-sunk: #e9e5de;
-  --color-ink: #16181d;
-  --color-ink-2: #43464e; /* body copy on paper, ~9:1 */
-  --color-ink-3: #62656d; /* meta text on paper, ~5.4:1 */
-  --color-line: rgb(22 24 29 / 0.13);
-  --color-line-strong: rgb(22 24 29 / 0.32);
+  /* Light ground: cool off-white with a hint of sky */
+  --color-paper: #eef2f6;
+  --color-card: #ffffff;
+  --color-sunk: #e2e8ef;
+  --color-ink: #141517;
+  --color-ink-2: #3e434a; /* body copy on paper */
+  --color-ink-3: #5d636b; /* meta text on paper */
+  --color-line: rgb(20 21 23 / 0.12);
+  --color-line-strong: rgb(20 21 23 / 0.3);
 
-  /* Dark ground (charcoal) */
-  --color-night: #16181d;
-  --color-night-2: #1e2128; /* raised surface on night */
-  --color-night-3: #2a2e37;
-  --color-snow: #f4f2ee; /* text on night */
-  --color-snow-2: #b9bbc1; /* body on night, ~9:1 */
-  --color-snow-3: #8d9099; /* meta on night, ~5.6:1 */
-  --color-rule: rgb(244 242 238 / 0.14);
-  --color-rule-strong: rgb(244 242 238 / 0.3);
+  /* Dark ground (near-black, neutral) */
+  --color-night: #1b1b1c;
+  --color-night-2: #262627; /* raised surface on night */
+  --color-night-3: #4a4744; /* warm grey card */
+  --color-snow: #f4f5f6; /* text on night */
+  --color-snow-2: #b8bbbf; /* body on night */
+  --color-snow-3: #8e9196; /* meta on night */
+  --color-rule: rgb(244 245 246 / 0.14);
+  --color-rule-strong: rgb(244 245 246 / 0.3);
 
-  /* Amber: big fields with ink on top, markers, never text on paper */
-  --color-accent: #f2a541;
-  --color-accent-2: #e8932a;
+  /* Sky blue: fills with ink on top (buttons, chips), markers and lines */
+  --color-accent: #a9c8f5;
+  --color-accent-2: #7fa8e8;
 
-  --font-display: 'Space Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+  /* Gradient ground for the hero and the sky band */
+  --color-sky-top: #8fb0e6;
+  --color-sky-bottom: #f3e3d6;
+
+  --font-display: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  /* Labels and buttons use the same sans as body text, like the reference. */
+  --font-mono: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-code: 'JetBrains Mono Variable', ui-monospace, 'Cascadia Mono', Consolas, monospace;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
@@ -60,8 +66,8 @@
   h2,
   h3 {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
-    line-height: 1.1;
+    letter-spacing: -0.03em;
+    line-height: 1.05;
     text-wrap: balance;
   }
   p {
@@ -79,13 +85,30 @@
 }
 
 @layer components {
+  /* Sky ground (project page headers): the hero's blue-to-peach gradient.
+     The dark-ground tokens are remapped so text and tags inside draw in ink. */
+  .sky {
+    --color-snow: var(--color-ink);
+    --color-snow-2: var(--color-ink-2);
+    --color-snow-3: #4f5864;
+    --color-night: #dfe7f3;
+    --color-night-2: rgb(255 255 255 / 0.55);
+    --color-rule: rgb(20 21 23 / 0.14);
+    --color-rule-strong: rgb(20 21 23 / 0.3);
+    background: linear-gradient(180deg, var(--color-sky-top) 0%, #b9cdee 45%, #e3e4ea 80%, var(--color-sky-bottom) 100%);
+    color: var(--color-ink);
+  }
+  .sky .label {
+    color: #4f5864;
+  }
+
   /* Small mono label, e.g. "01 / Projects" */
   .label {
     font-family: var(--font-mono);
-    font-size: 0.75rem;
+    font-size: 0.8125rem;
+    font-weight: 450;
     line-height: 1.4;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    letter-spacing: 0;
     color: var(--color-ink-3);
   }
   .on-night .label {
@@ -106,19 +129,22 @@
     white-space: nowrap;
   }
 
-  /* Buttons: real <a>/<button>; step up on hover, press on click */
+  /* Buttons: a label box with a pale-blue arrow chip in front of it (the
+     icon comes last in the markup, so the row is reversed). Step up on
+     hover, press on click. */
   .btn {
     display: inline-flex;
+    flex-direction: row-reverse;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
-    min-height: 3rem;
-    padding: 0 1.35rem;
-    border-radius: 999px;
-    font-family: var(--font-mono);
-    font-size: 0.8125rem;
-    font-weight: 600;
-    letter-spacing: 0.02em;
+    gap: 0.75rem;
+    min-height: 2.75rem;
+    padding: 0.3rem 1.1rem 0.3rem 0.3rem;
+    border-radius: 6px;
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: -0.005em;
     border: 1px solid transparent;
     transition:
       transform 160ms var(--ease-out),
@@ -127,29 +153,39 @@
       color 160ms ease;
     user-select: none;
   }
+  /* Buttons without an icon keep even padding. */
+  .btn:not(:has(svg)) {
+    padding: 0 1.1rem;
+  }
   .btn svg {
-    transition: transform 200ms var(--ease-out);
+    box-sizing: content-box;
+    width: 14px;
+    height: 14px;
+    padding: 0.55rem;
+    border-radius: 4px;
+    background: var(--color-accent);
+    color: var(--color-ink);
+    transition:
+      transform 200ms var(--ease-out),
+      background-color 160ms ease;
   }
   .btn:active {
     transform: scale(0.97);
   }
-  .btn-accent {
-    background: var(--color-accent);
+  .btn-accent,
+  .btn-secondary {
+    background: var(--color-card);
     color: var(--color-ink);
+    border-color: var(--color-line);
   }
   .btn-primary {
     background: var(--color-ink);
-    color: var(--color-paper);
+    color: var(--color-snow);
   }
   .btn-ghost {
     background: transparent;
     color: var(--color-snow);
     border-color: var(--color-rule-strong);
-  }
-  .btn-secondary {
-    background: transparent;
-    color: var(--color-ink);
-    border-color: var(--color-ink);
   }
   @media (hover: hover) and (pointer: fine) {
     .btn:hover {
@@ -158,17 +194,18 @@
     .btn:active {
       transform: scale(0.97);
     }
-    .btn-accent:hover {
-      background: #f7b65f;
+    .btn-accent:hover,
+    .btn-secondary:hover {
+      border-color: var(--color-line-strong);
+    }
+    .btn:hover svg {
+      background: var(--color-accent-2);
     }
     .btn-primary:hover {
-      background: #2a2d35;
+      background: #2c2d30;
     }
     .btn-ghost:hover {
       border-color: var(--color-snow);
-    }
-    .btn-secondary:hover {
-      background: var(--color-sunk);
     }
     .btn:hover svg.nudge-down {
       transform: translateY(2px);
@@ -180,9 +217,9 @@
 
   /* Unfilled "[ADD: ...]" placeholders: loud on purpose */
   mark.todo {
-    background: rgb(242 165 65 / 0.32);
+    background: rgb(169 200 245 / 0.45);
     color: inherit;
-    font-family: var(--font-mono);
+    font-family: var(--font-code);
     font-size: 0.85em;
     padding: 0.05em 0.3em;
     border-radius: 3px;
@@ -201,7 +238,7 @@
   }
   .prose h2 {
     color: var(--color-ink);
-    font-size: 1.5rem;
+    font-size: 1.75rem;
     margin-top: 3rem;
     padding-top: 1.25rem;
     border-top: 1px solid var(--color-line);
@@ -216,7 +253,7 @@
   }
   .prose strong {
     color: var(--color-ink);
-    font-weight: 600;
+    font-weight: 550;
   }
   .prose ul {
     list-style: none;
@@ -240,13 +277,14 @@
     top: 0.68em;
     width: 0.4rem;
     height: 0.4rem;
-    background: var(--color-accent);
+    border-radius: 50%;
+    background: var(--color-accent-2);
   }
   .prose a {
     color: var(--color-ink);
     text-decoration: underline;
-    text-decoration-color: var(--color-accent);
-    text-decoration-thickness: 2px;
+    text-decoration-color: var(--color-accent-2);
+    text-decoration-thickness: 1px;
     text-underline-offset: 4px;
   }
   .prose table {
@@ -270,17 +308,15 @@
     font-family: var(--font-mono);
     font-size: 0.75rem;
     font-weight: 500;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
     color: var(--color-ink-3);
-    border-bottom: 2px solid var(--color-ink);
+    border-bottom: 1px solid var(--color-ink);
   }
   .prose td:first-child {
     color: var(--color-ink);
-    font-weight: 600;
+    font-weight: 500;
   }
   .prose code {
-    font-family: var(--font-mono);
+    font-family: var(--font-code);
     font-size: 0.875em;
     background: var(--color-sunk);
     padding: 0.1em 0.35em;
@@ -321,4 +357,15 @@
   .btn:hover svg {
     transform: none !important;
   }
+}
+
+/* Thin, oversized headings, like the reference. Unlayered so it wins over
+   font-weight utilities on individual headings. */
+h1,
+h2,
+h3 {
+  font-weight: 350;
+}
+h1 {
+  font-weight: 300;
 }
