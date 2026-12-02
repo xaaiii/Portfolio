@@ -13,6 +13,11 @@ tech:
   - DFPlayer Mini
   - PCM5122 audio board
   - SPI SD card reader
+stats:
+  - value: "3"
+    label: "Audio modules wired in: DFPlayer Mini, SD card reader, PCM5122"
+  - value: "2"
+    label: "Controllers it ran on: Arduino Uno R3 and Raspberry Pi"
 cover:
   src: /projects/coffee-machine-audio-lights/cover.jpg
   alt: Breadboard prototype with an Arduino, an audio module, a speaker and three LEDs wired together

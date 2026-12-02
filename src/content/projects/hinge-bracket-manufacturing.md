@@ -12,6 +12,13 @@ tech:
   - TIG welding
   - Milling, drilling, turning
   - Vernier caliper
+stats:
+  - value: "3"
+    label: "Stages: machine both halves, then TIG-weld them"
+  - value: "±0.02 mm"
+    label: "Vernier caliper accuracy for the measurements"
+  - value: "2"
+    label: "Routes compared: welding and sand casting"
 cover:
   src: /projects/hinge-bracket-manufacturing/cover.jpg
   alt: Render of the steel hinge bracket, an angled plate with a round hinge boss

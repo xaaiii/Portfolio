@@ -12,6 +12,13 @@ tech:
   - Exploded views & drawings
   - Wood construction
   - Design for assembly
+stats:
+  - value: "2"
+    label: "Full CAD iterations"
+  - value: "3"
+    label: "Build sections: house, base platform, fences"
+  - value: "3"
+    label: "Assembly methods researched"
 cover:
   src: /projects/smart-house-prototype/cover.jpg
   alt: CAD render of the two-storey wooden smart house on its base platform

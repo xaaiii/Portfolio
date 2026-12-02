@@ -1,0 +1,187 @@
+---
+// A project's key numbers, large and thin. Each one counts up from zero the
+// first time it scrolls into view. The real value is in the HTML, so without
+// JS or with reduced motion it simply shows the final figure.
+interface Props {
+  stats: { value: string; label: string }[];
+}
+const { stats } = Astro.props;
+// Split "AED 47" / "0.352 mm" / "±0.02 mm" into prefix, number and suffix.
+const parts = stats.map((s) => {
+  const m = s.value.match(/^(\D*?)(\d+(?:\.\d+)?)(.*)$/);
+  return m ? { pre: m[1], num: m[2], post: m[3] } : { pre: s.value, num: '', post: '' };
+});
+---
+
+<section aria-label="Key numbers" class="stats-band">
+  <div class="mx-auto max-w-6xl px-4 sm:px-6">
+    <dl class:list={['stats', `stats-${stats.length}`]}>
+      {
+        stats.map((s, i) => (
+          <div class="stat" style={`--i: ${i}`}>
+            <dt class="stat-label">{s.label}</dt>
+            {/* One line, so no stray space lands between a number and its unit. */}
+            {/* Spaced units ("mm", "AED") shrink; symbols touching the number (°, %, ±) stay full size. */}
+            <dd class="stat-value">{parts[i].pre && <span class:list={{ unit: /\s$/.test(parts[i].pre) }}>{parts[i].pre}</span>}{parts[i].num && <span data-count={parts[i].num}>{parts[i].num}</span>}{parts[i].post && <span class:list={{ unit: /^\s/.test(parts[i].post) }}>{parts[i].post}</span>}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>
+
+<script>
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const band = document.querySelector<HTMLElement>('.stats-band');
+  const nums = [...document.querySelectorAll<HTMLElement>('[data-count]')];
+
+  // With reduced motion the numbers still count and fade in; only the sliding is dropped (CSS below).
+  if (band && 'IntersectionObserver' in window) {
+    band.classList.add('armed');
+    if (reduce) band.classList.add('still');
+    const easeOut = (t: number) => 1 - (1 - t) ** 3;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        io.disconnect();
+        band.classList.add('in');
+        nums.forEach((el, i) => {
+          const target = el.dataset.count!;
+          const end = parseFloat(target);
+          const decimals = (target.split('.')[1] ?? '').length;
+          const delay = i * 90;
+          const dur = 1100;
+          let start = 0;
+          const tick = (now: number) => {
+            if (!start) start = now + delay;
+            const t = Math.min(1, Math.max(0, (now - start) / dur));
+            el.textContent = (end * easeOut(t)).toFixed(decimals);
+            if (t < 1) requestAnimationFrame(tick);
+            else el.textContent = target;
+          };
+          el.textContent = (0).toFixed(decimals);
+          requestAnimationFrame(tick);
+        });
+      },
+      { threshold: 0.35 },
+    );
+    io.observe(band);
+  }
+</script>
+
+<style>
+  .stats-band {
+    padding-block: 1rem 0.5rem;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.75rem 1.25rem;
+  }
+  @media (min-width: 768px) {
+    .stats-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .stats-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .stat {
+    position: relative;
+    display: flex;
+    flex-direction: column-reverse; /* number above its label, while dt stays first for screen readers */
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding-top: 1rem;
+  }
+  /* A rule along the top that draws in from the left. */
+  .stat::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: var(--color-line-strong);
+    transform-origin: 0 50%;
+  }
+  .stat::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: -1px;
+    width: 2.5rem;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--color-accent-2);
+  }
+  .stat-value {
+    font-family: var(--font-display);
+    font-weight: 200;
+    font-size: clamp(2.25rem, 4.6vw, 3.75rem);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--color-ink);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  /* Units and prefixes (mm, kg, AED, °) sit smaller beside the figure. */
+  .unit {
+    font-size: 0.42em;
+    font-weight: 400;
+    letter-spacing: 0;
+    color: var(--color-ink-3);
+    margin-inline: 0.12em;
+  }
+  .stat-label {
+    max-width: 22ch;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    color: var(--color-ink-3);
+  }
+
+  /* Before it scrolls in: rules undrawn, figures lowered and faded. */
+  .armed .stat::before {
+    transform: scaleX(0);
+    transition: transform 900ms var(--ease-out) calc(var(--i) * 90ms);
+  }
+  .armed .stat::after {
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 600ms var(--ease-out) calc(var(--i) * 90ms + 250ms);
+  }
+  .armed .stat-value,
+  .armed .stat-label {
+    opacity: 0;
+    transform: translateY(14px);
+    transition:
+      opacity 500ms ease calc(var(--i) * 90ms),
+      transform 700ms var(--ease-out) calc(var(--i) * 90ms);
+  }
+  .armed .stat-label {
+    transition-delay: calc(var(--i) * 90ms + 120ms);
+  }
+  .armed.in .stat::before,
+  .armed.in .stat::after {
+    transform: none;
+  }
+  .armed.in .stat-value,
+  .armed.in .stat-label {
+    opacity: 1;
+    transform: none;
+  }
+  /* Reduced motion: fades only, nothing slides or grows. */
+  .still .stat::before,
+  .still .stat::after,
+  .still .stat-value,
+  .still .stat-label {
+    transform: none !important;
+  }
+  .still .stat::before,
+  .still .stat::after {
+    opacity: 0;
+    transition: opacity 600ms ease calc(var(--i) * 90ms);
+  }
+  .still.in .stat::before,
+  .still.in .stat::after {
+    opacity: 1;
+  }
+</style>

@@ -13,6 +13,13 @@ tech:
   - Longitudinal stability
   - Directional stability
   - 3D printing
+stats:
+  - value: "14.7 m²"
+    label: "Horizontal tail area after resizing, down from 27 m²"
+  - value: "5.09%"
+    label: "Static margin (MAC), down from 36.03%"
+  - value: "17.88 m"
+    label: "Centre of gravity from the nose"
 cover:
   src: /projects/a320neo-stability-control/cover.jpg
   alt: CAD model of the A320neo with the wing and tail surfaces highlighted in red

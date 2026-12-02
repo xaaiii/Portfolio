@@ -1,0 +1,236 @@
+---
+// A small line drawing beside the write-up, different for each category, that
+// moves with how far through the write-up you are. The page sets --p (0 → 1)
+// on .motif as you scroll; with reduced motion --p stays at 1, the finished pose.
+//   robotics    a two-link arm swings from one pose to another
+//   embedded    circuit traces draw out from a chip and the LEDs light
+//   design      a stepped shaft drawing sketches itself, then its dimensions
+//   fabrication three exploded parts slide together into an assembly
+import type { CategoryKey } from '../lib/site';
+
+interface Props {
+  category: CategoryKey;
+}
+const { category } = Astro.props;
+---
+
+<div class="motif" data-motif aria-hidden="true">
+  <svg viewBox="0 0 200 200" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g class="grid">
+      {[40, 80, 120, 160].map((v) => <><line x1={v} y1="10" x2={v} y2="190" /><line x1="10" y1={v} x2="190" y2={v} /></>)}
+    </g>
+
+    {
+      category === 'robotics' && (
+        <g class="arm">
+          <line class="ink" x1="40" y1="178" x2="160" y2="178" />
+          <rect class="ink fill" x="78" y="162" width="44" height="16" rx="3" />
+          <g class="j1">
+            <rect class="ink fill" x="93" y="100" width="14" height="66" rx="7" />
+            <g class="j2">
+              <rect class="ink fill" x="94" y="46" width="12" height="58" rx="6" />
+              <path class="ink" d="M92 46h16M95 46v-8M105 46v-8" />
+              <circle class="accent-fill" cx="100" cy="36" r="3.5" />
+              <circle class="ink fill" cx="100" cy="103" r="6" />
+            </g>
+            <circle class="ink fill" cx="100" cy="164" r="7" />
+          </g>
+          <path class="trail" d="M42 60 Q100 -4 158 60" pathLength="1" />
+        </g>
+      )
+    }
+
+    {
+      category === 'embedded' && (
+        <g class="board">
+          <path class="trace" pathLength="1" d="M78 86H46V46" />
+          <path class="trace" pathLength="1" d="M78 100H30" />
+          <path class="trace" pathLength="1" d="M78 114H52V154" />
+          <path class="trace" pathLength="1" d="M122 86H150V40" />
+          <path class="trace" pathLength="1" d="M122 100H172" />
+          <path class="trace" pathLength="1" d="M122 114H146V160" />
+          <path class="trace" pathLength="1" d="M92 72V36M108 72V24" />
+          <path class="trace" pathLength="1" d="M100 128V176" />
+          <rect class="ink fill" x="76" y="70" width="48" height="60" rx="4" />
+          <circle class="ink" cx="86" cy="80" r="2.5" />
+          {[[46, 46], [30, 100], [52, 154], [150, 40], [172, 100], [146, 160], [92, 36], [108, 24], [100, 176]].map(([x, y], i) => (
+            <circle class="led" cx={x} cy={y} r="5" style={`--k: ${i / 9}`} />
+          ))}
+        </g>
+      )
+    }
+
+    {
+      category === 'design' && (
+        <g class="drawing">
+          <path class="centre" d="M18 100H182" />
+          <path class="outline" pathLength="1" d="M28 86H70V74H128V82H172V118H128V126H70V114H28Z" />
+          <path class="outline" pathLength="1" d="M70 74V126M128 82V118" />
+          <path class="dim" pathLength="1" d="M70 56V68M128 56V76M70 60H128M76 57l-6 3 6 3M122 57l6 3-6 3" />
+          <path class="dim" pathLength="1" d="M186 82H178M186 118H178M182 82V118M179 88l3-6 3 6M179 112l3 6 3-6" />
+          <path class="dim" pathLength="1" d="M28 144V132M172 144V124M28 140H172M34 137l-6 3 6 3M166 137l6 3-6 3" />
+          <g class="dim-text">
+            <rect x="88" y="53" width="22" height="9" rx="2" />
+            <rect x="89" y="135" width="22" height="9" rx="2" />
+          </g>
+        </g>
+      )
+    }
+
+    {
+      category === 'fabrication' && (
+        <g class="parts">
+          <g class="part p3">
+            <path class="ink fill" d="M54 62h92l-10 14H64Z" />
+          </g>
+          <g class="part p2">
+            <rect class="ink fill" x="64" y="76" width="72" height="56" rx="2" />
+            <rect class="ink" x="78" y="90" width="18" height="18" rx="1" />
+            <rect class="ink" x="104" y="90" width="18" height="18" rx="1" />
+            <circle class="accent-fill" cx="70" cy="128" r="2.5" />
+            <circle class="accent-fill" cx="130" cy="128" r="2.5" />
+          </g>
+          <g class="part p1">
+            <rect class="ink fill" x="44" y="132" width="112" height="12" rx="2" />
+          </g>
+          <path class="guide" d="M70 54V156M130 54V156" />
+        </g>
+      )
+    }
+  </svg>
+</div>
+
+<style>
+  .motif {
+    --p: 1;
+    /* Eased copy of --p, and a later "second half" for things that follow the main move. */
+    --late: clamp(0, calc(var(--p) * 2 - 1), 1);
+    width: 100%;
+    max-width: 13rem;
+    aspect-ratio: 1;
+    color: var(--color-ink);
+  }
+  svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .grid line {
+    stroke: var(--color-line);
+    stroke-width: 0.75;
+  }
+  .ink {
+    stroke: currentColor;
+    stroke-width: 1.5;
+  }
+  .fill {
+    fill: var(--color-card);
+  }
+  .accent-fill {
+    fill: var(--color-accent-2);
+  }
+
+  /* Robotics: joints rotate with scroll; the trail traces the tool's path. */
+  .j1 {
+    transform-origin: 100px 164px;
+    transform: rotate(calc(-38deg + var(--p) * 76deg));
+  }
+  .j2 {
+    transform-origin: 100px 103px;
+    transform: rotate(calc(55deg - var(--p) * 110deg));
+  }
+  .trail {
+    stroke: var(--color-accent-2);
+    stroke-width: 1.25;
+    stroke-dasharray: 0.02 0.02;
+    opacity: 0.8;
+  }
+
+  /* Embedded: traces draw out; each LED lights as its trace arrives. */
+  .trace {
+    stroke: var(--color-accent-2);
+    stroke-width: 2;
+    stroke-dasharray: 1;
+    stroke-dashoffset: calc(1 - var(--p));
+  }
+  .led {
+    stroke: currentColor;
+    stroke-width: 1.5;
+    fill: var(--color-accent-2);
+    fill-opacity: clamp(0.08, calc((var(--p) - var(--k) * 0.6 - 0.35) * 4), 1);
+  }
+
+  /* Design: the outline sketches in, then the dimensions. */
+  .centre {
+    stroke: var(--color-ink-3);
+    stroke-width: 0.75;
+    stroke-dasharray: 10 3 2 3;
+  }
+  .outline {
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-dasharray: 1;
+    stroke-dashoffset: calc(1 - clamp(0, var(--p) * 1.8, 1));
+    fill: none;
+  }
+  .dim {
+    stroke: var(--color-accent-2);
+    stroke-width: 1;
+    stroke-dasharray: 1;
+    stroke-dashoffset: calc(1 - var(--late));
+  }
+  .dim-text rect {
+    fill: var(--color-accent);
+    opacity: var(--late);
+  }
+
+  /* Fabrication: parts start apart and close up into one assembly. */
+  .part {
+    transform: translateY(calc((1 - var(--p)) * var(--gap)));
+  }
+  .p3 {
+    --gap: -46px;
+  }
+  .p2 {
+    --gap: -20px;
+  }
+  .p1 {
+    --gap: 22px;
+  }
+  .guide {
+    stroke: var(--color-accent-2);
+    stroke-width: 1;
+    stroke-dasharray: 3 4;
+    opacity: calc(1 - var(--p));
+  }
+
+  /* Reduced motion: nothing swings or slides. The arm holds its final pose and
+     its path fades in; the parts appear one by one, already in place. Line
+     drawing (embedded, design) still follows scroll. */
+  @media (prefers-reduced-motion: reduce) {
+    .j1 {
+      transform: rotate(38deg);
+    }
+    .j2 {
+      transform: rotate(-55deg);
+    }
+    .trail {
+      opacity: calc(var(--p) * 0.8);
+    }
+    .part {
+      transform: none;
+    }
+    .p1 {
+      opacity: clamp(0, calc(var(--p) * 3), 1);
+    }
+    .p2 {
+      opacity: clamp(0, calc(var(--p) * 3 - 1), 1);
+    }
+    .p3 {
+      opacity: clamp(0, calc(var(--p) * 3 - 2), 1);
+    }
+    .guide {
+      opacity: calc(var(--p) * 0.8);
+    }
+  }
+</style>

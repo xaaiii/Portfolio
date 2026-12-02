@@ -14,6 +14,15 @@ tech:
   - Autodesk Inventor
   - 3D printing
   - 3S LiPo
+stats:
+  - value: "3 kg"
+    label: "Weight class"
+  - value: "44 kg·cm"
+    label: "Torque of each gear motor"
+  - value: "98 A"
+    label: "Stall current per motor (about)"
+  - value: "4 h"
+    label: "To reprint the chassis the day before"
 cover:
   src: /projects/sumo-robot/cover.jpg
   alt: Team Hiro on stage at the Dubai Techbots League SumoX-26, holding their medals, the Best Mechanical Design trophy and the grey sumo robot

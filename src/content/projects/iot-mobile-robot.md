@@ -14,6 +14,13 @@ tech:
   - HC-SR04 ultrasonic sensor
   - TMP36 temperature sensor
   - C++
+stats:
+  - value: "30 cm"
+    label: "Closer than this, it refuses to drive forward"
+  - value: "10"
+    label: "Distance readings per second"
+  - value: "6 V"
+    label: "From a 4×AA pack, no computer needed"
 cover:
   src: /projects/iot-mobile-robot/cover.jpg
   alt: The mobile robot from above, an Arduino and breadboard on a black chassis with two yellow wheels

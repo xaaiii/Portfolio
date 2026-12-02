@@ -15,6 +15,15 @@ tech:
   - ANSYS
   - MATLAB
   - 3D printing
+stats:
+  - value: "10 kg"
+    label: "Measuring range"
+  - value: "240.6 g"
+    label: "Worst-case error, inside the 250 g target"
+  - value: "611"
+    label: "Amplifier gain (about)"
+  - value: "128 g"
+    label: "Weight of the whole scale"
 cover:
   src: /projects/digital-scale/cover.jpg
   alt: The finished luggage scale, with its 3D-printed handle, aluminium load cell, breadboard circuit and Arduino

@@ -12,6 +12,13 @@ tech:
   - Fatigue analysis
   - Stress concentration (Kt, Kts, Kf, Kfs)
   - Shaft generator
+stats:
+  - value: "134 g"
+    label: "Weight saved on the pinion shaft"
+  - value: "23.44 mm"
+    label: "Pinion shaft primary diameter"
+  - value: "102.4 MPa"
+    label: "Torsional stress in the shaft generator check"
 cover:
   src: /projects/gearbox-shaft-design/cover.jpg
   alt: CAD render of the pinion shaft with its helical gear teeth

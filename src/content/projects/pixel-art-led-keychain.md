@@ -14,6 +14,15 @@ tech:
   - Built-in web app (HTML, CSS, JS)
   - TP4056 USB-C charging
   - 3D printing (PETG)
+stats:
+  - value: "64"
+    label: "Individually addressable LEDs"
+  - value: "30 fps"
+    label: "Animation frame rate (about)"
+  - value: "1000 mAh"
+    label: "Battery, two cells in parallel"
+  - value: "AED 47"
+    label: "Total parts cost"
 cover:
   src: /projects/pixel-art-led-keychain/keychain-poster.jpg
   video: /projects/pixel-art-led-keychain/keychain.mp4

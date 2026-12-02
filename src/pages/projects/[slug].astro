@@ -3,6 +3,8 @@ import { render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import Text from '../../components/Text.astro';
 import Media from '../../components/Media.astro';
+import ProjectStats from '../../components/ProjectStats.astro';
+import ProjectMotif from '../../components/ProjectMotif.astro';
 import { getProjects, type Project } from '../../lib/projects';
 import { categories, url } from '../../lib/site';
 
@@ -26,7 +28,8 @@ interface Props {
 
 const { project, prev, next } = Astro.props;
 const { data } = project;
-const { Content } = await render(project);
+const { Content, headings } = await render(project);
+const sections = headings.filter((h) => h.depth === 2);
 const images = [data.cover, ...data.gallery];
 const facts = [
   { k: 'My role', v: data.role },
@@ -112,11 +115,35 @@ const home = url('/');
       </div>
     </section>
 
-    <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20">
+    {data.stats.length > 0 && <ProjectStats stats={data.stats} />}
+
+    <!-- Thin reading-progress bar along the top of the screen. -->
+    <div class="read-progress" aria-hidden="true"><span data-progress></span></div>
+
+    <div class="mx-auto max-w-6xl px-4 py-14 sm:px-6 sm:py-20" data-writeup>
       <div class="grid gap-10 md:grid-cols-12 md:gap-6">
-        <p class="label hidden md:col-span-3 md:block md:pt-2">Write-up</p>
+        <!-- Beside the write-up: this category's drawing, which moves as you read, and the section list. -->
+        <aside class="hidden md:col-span-3 md:block">
+          <div class="rail">
+            <ProjectMotif category={data.category} />
+            {
+              sections.length > 1 && (
+                <nav aria-label="Sections of this write-up" class="mt-6">
+                  <p class="label">On this page</p>
+                  <ol class="toc mt-3">
+                    {sections.map((s) => (
+                      <li>
+                        <a href={`#${s.slug}`} data-toc={s.slug}>{s.text}</a>
+                      </li>
+                    ))}
+                  </ol>
+                </nav>
+              )
+            }
+          </div>
+        </aside>
         <!-- min-w-0 lets wide tables scroll inside the column instead of widening the page on phones. -->
-        <div class="prose min-w-0 md:col-span-9">
+        <div class="prose min-w-0 md:col-span-9" data-prose>
           <Content />
         </div>
       </div>
@@ -170,6 +197,79 @@ const home = url('/');
     pair.video.addEventListener('volumechange', () => pairs.forEach(render));
     render(pair);
   });
+</script>
+
+<script>
+  // Reading the write-up. One scroll handler drives three things:
+  //   the progress bar, the "On this page" highlight, and the category drawing (--p).
+  // Separately, each block of the write-up rises into place as it scrolls in.
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const writeup = document.querySelector<HTMLElement>('[data-writeup]');
+  const prose = document.querySelector<HTMLElement>('[data-prose]');
+  const bar = document.querySelector<HTMLElement>('[data-progress]');
+  const motif = document.querySelector<HTMLElement>('[data-motif]');
+  const tocLinks = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc]')];
+  const heads = tocLinks
+    .map((a) => document.getElementById(a.dataset.toc!))
+    .filter((h): h is HTMLElement => !!h);
+  const clamp = (v: number) => Math.min(1, Math.max(0, v));
+  let frame = 0;
+
+  function update() {
+    frame = 0;
+    if (!writeup) return;
+    const r = writeup.getBoundingClientRect();
+    // 0 when the write-up's top reaches mid-screen, 1 when its bottom does.
+    const p = clamp((innerHeight * 0.55 - r.top) / r.height);
+    if (bar) bar.style.transform = `scaleX(${p.toFixed(4)})`;
+    if (bar) bar.parentElement!.classList.toggle('on', r.top < innerHeight * 0.55 && r.bottom > 0);
+    // Also with reduced motion: there the drawing only draws and fades in (no swinging or sliding).
+    if (motif) motif.style.setProperty('--p', p.toFixed(4));
+
+    // Hidden write-up blocks: keep track of which side of the screen they're on,
+    // even after a jump (a section link) skips straight past them.
+    if (prose) {
+      for (const el of prose.children) {
+        if (el.classList.contains('in')) continue;
+        el.classList.toggle('above', el.getBoundingClientRect().bottom < innerHeight / 2);
+      }
+    }
+
+    let current: string | null = null;
+    for (const h of heads) if (h.getBoundingClientRect().top < innerHeight * 0.35) current = h.id;
+    tocLinks.forEach((a) => a.toggleAttribute('aria-current', a.dataset.toc === current));
+  }
+  addEventListener('scroll', () => (frame ||= requestAnimationFrame(update)), { passive: true });
+  addEventListener('resize', () => (frame ||= requestAnimationFrame(update)));
+  update();
+
+  // Each block of the write-up flows in as it enters the screen and out as it
+  // leaves, in both scroll directions: it rises in from below and lifts away at
+  // the top. With reduced motion it only fades (CSS).
+  if (prose && 'IntersectionObserver' in window) {
+    const blocks = [...prose.children] as HTMLElement[];
+    // Blocks already on screen at load start shown, so nothing flashes on arrival.
+    blocks.forEach((b) => {
+      const r = b.getBoundingClientRect();
+      if (r.top < innerHeight && r.bottom > 0) b.classList.add('in');
+      else if (r.bottom <= 0) b.classList.add('above');
+      b.classList.add('rise');
+    });
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          const el = e.target as HTMLElement;
+          el.classList.toggle('in', e.isIntersecting);
+          // Out of view: remember which edge it left by, so it lifts up or sinks down.
+          if (!e.isIntersecting) el.classList.toggle('above', e.boundingClientRect.top < 0);
+          else el.classList.remove('above');
+        }
+      },
+      // A band slightly inside the screen, so blocks finish fading just before the edges.
+      { rootMargin: '-6% 0px -8% 0px' },
+    );
+    blocks.forEach((b) => io.observe(b));
+  }
 </script>
 
 <style>
@@ -295,6 +395,110 @@ const home = url('/');
     }
     .gallery-trio .gallery-video :global(.media) {
       max-height: 64vh;
+    }
+  }
+
+  /* Beside the write-up: stays in view while you read. */
+  .rail {
+    position: sticky;
+    top: 6.5rem;
+  }
+  .toc {
+    display: grid;
+    gap: 0.15rem;
+    border-left: 1px solid var(--color-line);
+  }
+  .toc a {
+    position: relative;
+    display: block;
+    padding: 0.35rem 0 0.35rem 0.9rem;
+    font-size: 0.875rem;
+    line-height: 1.35;
+    color: var(--color-ink-3);
+    transition: color 160ms ease;
+  }
+  .toc a::before {
+    content: '';
+    position: absolute;
+    left: -1px;
+    top: 0.3rem;
+    bottom: 0.3rem;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--color-accent-2);
+    transform: scaleY(0);
+    transition: transform 220ms var(--ease-out);
+  }
+  .toc a[aria-current] {
+    color: var(--color-ink);
+  }
+  .toc a[aria-current]::before {
+    transform: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .toc a:hover {
+      color: var(--color-ink);
+    }
+  }
+
+  .read-progress {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 50;
+    height: 3px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 200ms ease;
+  }
+  .read-progress.on {
+    opacity: 1;
+  }
+  .read-progress span {
+    display: block;
+    height: 100%;
+    background: var(--color-accent-2);
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+  }
+
+  /* Write-up blocks flow in from below and out over the top as you scroll. */
+  .prose > :global(.rise) {
+    opacity: 0;
+    transform: translateY(22px);
+    filter: blur(2px);
+    transition:
+      opacity 550ms ease,
+      transform 750ms var(--ease-out),
+      filter 550ms ease;
+  }
+  .prose > :global(.rise.above) {
+    transform: translateY(-22px);
+  }
+  .prose > :global(.rise.in) {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+  /* Section headings: the rule above draws in from the left. */
+  .prose > :global(h2.rise) {
+    background-size: 0 2px;
+    transition:
+      opacity 550ms ease,
+      transform 750ms var(--ease-out),
+      filter 550ms ease,
+      background-size 900ms var(--ease-out) 150ms;
+  }
+  .prose > :global(h2.rise.in) {
+    background-size: 3rem 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .prose > :global(.rise) {
+      transform: none !important;
+      filter: none !important;
+      transition: opacity 600ms ease !important;
+    }
+    .prose > :global(h2.rise) {
+      background-size: 3rem 2px;
     }
   }
 

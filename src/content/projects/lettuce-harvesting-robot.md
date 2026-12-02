@@ -17,6 +17,15 @@ tech:
   - NEMA 23 steppers
   - 2020 aluminium extrusion
   - 3D printing (PETG-CF, TPU)
+stats:
+  - value: "441"
+    label: "Workspace positions checked, all 4 cables in tension"
+  - value: "60.8 N"
+    label: "Peak cable tension"
+  - value: "0.352 mm"
+    label: "Maximum frame deflection (FEA)"
+  - value: "29.6°"
+    label: "Tip-over angle"
 cover:
   src: /projects/lettuce-harvesting-robot/render.jpg
   alt: Inventor render of Agrobot, an aluminium frame on four wheels with yellow cables from four corner pulleys holding a carriage, an orange rack on the vertical mast and a blue-fingered gripper below

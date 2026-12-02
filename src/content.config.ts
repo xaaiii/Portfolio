@@ -26,6 +26,9 @@ const projects = defineCollection({
     status: z.string(), // "Complete", "In progress", or a placeholder
     role: z.string(),
     tech: z.array(z.string()).default([]),
+    // Key numbers shown big on the project page, counting up as they scroll in.
+    // Only figures already stated in the write-up. value keeps its unit, e.g. "39 mm".
+    stats: z.array(z.object({ value: z.string(), label: z.string() })).max(4).default([]),
     cover: image,
     gallery: z.array(image).default([]),
   }),

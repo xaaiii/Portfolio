@@ -14,6 +14,15 @@ tech:
   - PWM + gamma-corrected dimming
   - LiPo power and USB-C charging
   - 3D printing (FlashForge Adventurer 5M)
+stats:
+  - value: "200 mm"
+    label: "Diameter of the 3D-printed base"
+  - value: "50 ms"
+    label: "Of sustained sound before it starts to bloom"
+  - value: "8 s"
+    label: "From full glow to off"
+  - value: "30 ms"
+    label: "Each loop of the firmware"
 cover:
   src: /projects/sound-reactive-flower/glow-poster.jpg
   video: /projects/sound-reactive-flower/glow.mp4
