@@ -23,7 +23,7 @@ const rows = [
 
     <!-- Wrapped so the flow's movement doesn't clash with the email bar's own press effect. -->
     <div data-flow>
-      <a href={`mailto:${profile.email}`} class="email">
+      <a href={`mailto:${profile.email}`} class="email" data-umami-event="contact-email">
         <span class="email-text">{profile.email}</span>
         <span class="email-arrow" aria-hidden="true">
           <svg width="22" height="22" viewBox="0 0 14 14" fill="none"><path d="M4 10 10 4m0 0H5m5 0v5" stroke="currentColor" stroke-width="1.6"/></svg>
@@ -44,6 +44,7 @@ const rows = [
               <a
                 class="row"
                 href={r.href}
+                data-umami-event={`contact-${r.k.toLowerCase()}`}
                 {...(r.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                 {...(r.download ? { download: 'Zirel-Jed-M-Manguiat-Resume.pdf' } : {})}
               >

@@ -6,7 +6,7 @@ import '../styles/global.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { profile } from '../data/profile';
-import { url } from '../lib/site';
+import { url, umamiWebsiteId, liveDomain } from '../lib/site';
 
 interface Props {
   title?: string;
@@ -33,6 +33,19 @@ const {
     <meta property="og:description" content={description} />
     <!-- Enables JS-only reveal states; without JS everything is visible. -->
     <script is:inline>document.documentElement.classList.add('js');</script>
+    <!-- Umami analytics, only once a Website ID is set in src/lib/site.ts. Clicks are
+         counted through data-umami-event attributes on links and buttons. -->
+    {
+      umamiWebsiteId && (
+        <script
+          is:inline
+          defer
+          src="https://cloud.umami.is/script.js"
+          data-website-id={umamiWebsiteId}
+          data-domains={liveDomain}
+        />
+      )
+    }
   </head>
   <body class="min-h-dvh flex flex-col">
     <a

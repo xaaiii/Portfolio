@@ -16,4 +16,11 @@ export const categories = {
 export type CategoryKey = keyof typeof categories;
 export const categoryOrder: CategoryKey[] = ['robotics', 'embedded', 'design', 'fabrication'];
 
+// Visitor analytics (Umami Cloud: no cookies, so no consent banner needed).
+// Paste the Website ID from cloud.umami.is between the quotes to switch it on.
+// Empty means off: no script is loaded and nothing is tracked.
+export const umamiWebsiteId = 'c02c7269-51c7-428a-9dbb-1e63806b6d85';
+// Only visits to the live site are counted, never local previews.
+export const liveDomain = 'zirel-jed-m-manguiat.vercel.app';
+
 export const isPlaceholder = (s: string) => /\[ADD:[^\]]*\]/.test(s);

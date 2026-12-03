@@ -15,7 +15,7 @@ const moreTech = data.tech.length - shownTech.length;
 const inProgress = /progress/i.test(data.status);
 ---
 
-<article class="card">
+<article class="card" data-project={project.id}>
   <div class="card-media">
     <Media src={data.cover.src} alt={data.cover.alt} video={data.cover.video} />
     <span class="view-bar" aria-hidden="true">
@@ -34,7 +34,7 @@ const inProgress = /progress/i.test(data.status);
   <div class="flex flex-1 flex-col p-5 sm:p-6">
     <p class="label">{project.code}</p>
     <h3 class="mt-2.5 text-[1.375rem] font-semibold leading-tight">
-      <a href={href} class="card-link">{data.title}</a>
+      <a href={href} class="card-link" data-umami-event="open-project" data-umami-event-project={project.id} data-umami-event-from="card">{data.title}</a>
     </h3>
     <p class="mt-2 line-clamp-3 text-[0.9375rem] text-ink-2"><Text value={data.summary} /></p>
     <ul class="mt-auto flex flex-wrap gap-1.5 pt-5" aria-label="Tech used">
@@ -80,7 +80,11 @@ const inProgress = /progress/i.test(data.status);
     card.addEventListener('pointerenter', (e) => {
       if (e.pointerType !== 'mouse') return;
       clearTimeout(timer);
-      timer = window.setTimeout(() => card.classList.add('deep'), DWELL_MS);
+      timer = window.setTimeout(() => {
+        card.classList.add('deep');
+        // Analytics: someone rested on this card long enough to read its details.
+        (window as any).umami?.track('project-details', { project: card.dataset.project });
+      }, DWELL_MS);
     });
     card.addEventListener('pointerleave', () => {
       clearTimeout(timer);

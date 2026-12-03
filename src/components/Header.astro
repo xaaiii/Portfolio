@@ -23,7 +23,7 @@ const links = [
         {
           links.map((l) => (
             <li>
-              <a href={`${home}#${l.id}`} class="nav-link" data-nav={l.id}>
+              <a href={`${home}#${l.id}`} class="nav-link" data-nav={l.id} data-umami-event={`nav-${l.id}`}>
                 {l.label}
               </a>
             </li>
@@ -34,7 +34,7 @@ const links = [
     </nav>
 
     <!-- Phones: the name leaves no room, so the links open from a Menu button. -->
-    <button type="button" class="menu-btn md:hidden" aria-expanded="false" aria-controls="mobile-menu" data-menu-btn>
+    <button type="button" class="menu-btn md:hidden" aria-expanded="false" aria-controls="mobile-menu" data-menu-btn data-umami-event="phone-menu-open">
       <span>Menu</span>
       <svg class="icon-open" aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 4.5h10M2 9.5h10" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
       <svg class="icon-close" aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="m3 3 8 8m0-8-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
@@ -46,7 +46,7 @@ const links = [
       {
         links.map((l) => (
           <li>
-            <a href={`${home}#${l.id}`} class="menu-link" data-nav-mobile={l.id}>
+            <a href={`${home}#${l.id}`} class="menu-link" data-nav-mobile={l.id} data-umami-event={`nav-${l.id}`} data-umami-event-from="phone-menu">
               {l.label}
               <svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10m0 0L8 3m4 4-4 4" stroke="currentColor" stroke-width="1.6"/></svg>
             </a>

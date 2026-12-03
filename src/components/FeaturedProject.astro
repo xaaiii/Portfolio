@@ -34,13 +34,13 @@ const facts = [
           <span class="label">{project.code} · {categories[data.category].label}</span>
         </div>
         <h2 id="featured-title" class="feature-title mt-4 max-w-[18ch] font-semibold leading-[1] tracking-[-0.035em] text-snow">
-          <a href={href} class="title-link">{data.title}</a>
+          <a href={href} class="title-link" data-umami-event="open-project" data-umami-event-project={project.id} data-umami-event-from="featured-title">{data.title}</a>
         </h2>
         <div class="mt-5 grid gap-6 lg:grid-cols-12">
           <div class="lg:col-span-6">
             <p class="feature-summary text-snow-2"><Text value={data.summary} /></p>
             <!-- Kept right under the summary so it is on screen even on short laptop displays. -->
-            <a href={href} class="btn btn-accent mt-5">
+            <a href={href} class="btn btn-accent mt-5" data-umami-event="open-project" data-umami-event-project={project.id} data-umami-event-from="featured-button">
               Read the case study
               <svg class="nudge-right" aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M2 7h10m0 0L8 3m4 4-4 4" stroke="currentColor" stroke-width="1.8"/></svg>
             </a>
