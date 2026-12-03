@@ -7,6 +7,10 @@ context: ASE415 Aircraft Stability and Control
 team: Team
 status: Complete
 role: ""
+members:
+  - "Michel"
+  - "Raghad"
+  - "Zirel Jed M. Manguiat"
 tech:
   - CAD modelling
   - MATLAB

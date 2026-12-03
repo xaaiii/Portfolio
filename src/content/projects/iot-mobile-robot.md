@@ -7,6 +7,15 @@ context: MCE 466L Introduction to Mechatronics Lab, Fall 2026
 team: Team
 status: Complete
 role: "Built, wired and programmed the robot with one teammate"
+members:
+  - "Khaled Alhadrami"
+  - "Zirel Jed M. Manguiat"
+advisors:
+  - "Dr. Mohammed Jaradat"
+  - "Eng. Ammar Keiftaro"
+  - "TA Zakaria"
+  - "TA Rahnas"
+advisorsLabel: "Supported by"
 tech:
   - Arduino UNO R4 WiFi
   - Arduino Cloud

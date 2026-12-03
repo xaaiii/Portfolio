@@ -7,6 +7,7 @@ import ProjectStats from '../../components/ProjectStats.astro';
 import ProjectMotif from '../../components/ProjectMotif.astro';
 import { getProjects, type Project } from '../../lib/projects';
 import { categories, url } from '../../lib/site';
+import { profile } from '../../data/profile';
 
 export async function getStaticPaths() {
   const projects = await getProjects();
@@ -34,7 +35,8 @@ const images = [data.cover, ...data.gallery];
 const facts = [
   { k: 'My role', v: data.role },
   { k: 'Context', v: data.context },
-  { k: 'Team', v: data.team === 'Team' ? 'Team project' : 'Solo' },
+  // With names listed below, "Team project" says nothing new.
+  { k: 'Team', v: data.team === 'Team' ? (data.members.length ? '' : 'Team project') : 'Solo' },
   { k: 'Status', v: data.status },
   // Skip a fact that just repeats another (e.g. role and context both "Personal build").
   // Skip a blank fact (e.g. a role not written yet).
@@ -69,6 +71,32 @@ const home = url('/');
             ))
           }
         </dl>
+        {
+          (data.members.length > 0 || data.advisors.length > 0) && (
+            <dl class="people mt-6">
+              {data.members.length > 0 && (
+                <div>
+                  <dt class="label">Team</dt>
+                  <dd>
+                    {data.members.map((m) => (
+                      <span class:list={['person', { me: m === profile.name }]}>{m}</span>
+                    ))}
+                  </dd>
+                </div>
+              )}
+              {data.advisors.length > 0 && (
+                <div>
+                  <dt class="label">{data.advisorsLabel}</dt>
+                  <dd>
+                    {data.advisors.map((m) => (
+                      <span class="person">{m}</span>
+                    ))}
+                  </dd>
+                </div>
+              )}
+            </dl>
+          )
+        }
         {
           data.tech.length > 0 && (
             <div class="mt-6">
@@ -283,6 +311,46 @@ const home = url('/');
     .sound-btn:active {
       transform: none;
     }
+  }
+  /* Team and advisors: label on the left, names flowing after it. */
+  .people {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .people > div {
+    display: grid;
+    gap: 0.4rem;
+  }
+  @media (min-width: 640px) {
+    .people > div {
+      grid-template-columns: 11rem 1fr;
+      align-items: baseline;
+      gap: 1rem;
+    }
+  }
+  .people dd {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.1rem;
+    font-size: 0.9375rem;
+    color: var(--color-snow);
+  }
+  .person {
+    position: relative;
+  }
+  /* A small dot between names. */
+  .person + .person::before {
+    content: '';
+    position: absolute;
+    left: -0.62rem;
+    top: 0.62em;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--color-snow-3);
+  }
+  .person.me {
+    font-weight: 550;
   }
   .tag-night {
     background: var(--color-night-2);

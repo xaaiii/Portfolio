@@ -7,6 +7,12 @@ context: Robotics R&D internship, Besomi Electronics and Wakatech
 team: Team
 status: Complete
 role: CAD design (two iterations), drawings and exploded views, manufacturing and assembly plan
+members:
+  - "Malek Zahir"
+  - "Zirel Jed M. Manguiat"
+advisors:
+  - "Eng. Salem"
+advisorsLabel: "With help from"
 tech:
   - CAD modelling
   - Exploded views & drawings

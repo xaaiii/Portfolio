@@ -7,6 +7,15 @@ context: Robotics R&D internship, Besomi Electronics and Wakatech
 team: Team
 status: Complete
 role: Audio and lighting integration on microcontrollers, with two teammates
+members:
+  - "Saurav Gupte"
+  - "Malek Zahir"
+  - "Zirel Jed M. Manguiat"
+advisors:
+  - "Eng. Ahmed Elsergany"
+  - "Eng. Leen"
+  - "Eng. Salem"
+advisorsLabel: "Advised and overseen by"
 tech:
   - Arduino Uno R3
   - Raspberry Pi / Pi Pico

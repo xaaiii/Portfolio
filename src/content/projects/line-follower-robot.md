@@ -7,6 +7,14 @@ context: Robotics R&D internship, Besomi Electronics and Wakatech
 team: Team
 status: Complete
 role: Power wiring, fault diagnosis, sensor integration and the solar panel mount
+members:
+  - "Malek Zahir"
+  - "Saurav Gupte"
+  - "Zirel Jed M. Manguiat"
+advisors:
+  - "Eng. Leen"
+  - "Eng. Salem"
+advisorsLabel: "Supported by"
 tech:
   - Soldering
   - Step-down power module

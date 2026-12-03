@@ -7,6 +7,12 @@ context: Dubai Techbots League SumoX-26 (Team Hiro, T020)
 team: Team
 status: Competed, won Best Mechanical Design
 role: ""
+members:
+  - "Abdullah Saifullah"
+  - "Kasih Khairi"
+  - "Zirel Jed M. Manguiat"
+advisors:
+  - "Eng. Wasim"
 tech:
   - Arduino UNO Q
   - Cytron SmartDriveDuo-30 (MDDS30)

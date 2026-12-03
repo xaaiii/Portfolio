@@ -26,6 +26,10 @@ const projects = defineCollection({
     status: z.string(), // "Complete", "In progress", or a placeholder
     role: z.string(),
     tech: z.array(z.string()).default([]),
+    // Who did the project, as the user named them, and who advised or supported it.
+    members: z.array(z.string()).default([]),
+    advisors: z.array(z.string()).default([]),
+    advisorsLabel: z.string().default('Advised by'), // e.g. "Supervised by", "Supported by"
     // Key numbers shown big on the project page, counting up as they scroll in.
     // Only figures already stated in the write-up. value keeps its unit, e.g. "39 mm".
     stats: z.array(z.object({ value: z.string(), label: z.string() })).max(4).default([]),

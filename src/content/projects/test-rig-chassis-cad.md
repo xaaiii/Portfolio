@@ -7,6 +7,12 @@ context: Engineering training at Gulf Aircraft and Engineering Services (GAES)
 team: Team
 status: Complete
 role: Measured the chassis and built its CAD model, working with a fellow intern
+members:
+  - "Michel Al Durah"
+  - "Zirel Jed M. Manguiat"
+advisors:
+  - "Eng. Jeewana"
+advisorsLabel: "Supervised by"
 tech:
   - Reverse engineering
   - Dimensional measurement

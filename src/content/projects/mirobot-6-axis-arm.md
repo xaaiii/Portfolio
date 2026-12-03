@@ -7,6 +7,14 @@ context: Robotics course (Introduction to Robotics)
 team: Team
 status: Complete
 role: "Pick-and-place task: block positions, inverse kinematics and the joint trajectory"
+members:
+  - "Safa Umer"
+  - "Liu Wei"
+  - "Zirel Jed M. Manguiat"
+advisors:
+  - "Dr. Lotfi Romdhane"
+  - "Eng. Nabeel Nasr"
+advisorsLabel: "Advised and assisted by"
 tech:
   - WLKATA Mirobot
   - MATLAB

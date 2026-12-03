@@ -8,6 +8,12 @@ context: Senior design project (MCE 490/491) + undergraduate research grant prop
 team: Team
 status: In progress. Design and analysis done (MCE 490), prototype being built (MCE 491)
 role: "Researched the cable-driven positioning mechanism"
+members:
+  - "Zirel Jed M. Manguiat"
+  - "Khaled Alhadrami"
+  - "Rand Abo Esmail"
+advisors:
+  - "Dr. Mohammed Jaradat"
 tech:
   - Cable-driven parallel robot
   - Autodesk Inventor
