@@ -46,6 +46,9 @@ gallery:
     alt: ANSYS simulation of strain along the load cell beam
   - src: /projects/digital-scale/calibration-curve.jpg
     alt: Experimental calibration curve of weight against output voltage
+  - src: /projects/digital-scale/team.jpg
+    alt: The three team members in the lab, gathered around a desk with a laptop, a monitor and the scale circuit
+    caption: Our team in the lab
 ---
 
 ## What we built
