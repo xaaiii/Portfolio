@@ -84,7 +84,8 @@ const home = url('/');
 
     <section aria-label="Photo gallery" class="bg-paper">
       <div class="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
-        <ul class:list={['gallery', { 'gallery-trio': images.length >= 3 && images.every((img) => img.video) }]}>
+        {/* One row of three when the gallery is mostly portrait videos (a photo may join them). */}
+        <ul class:list={['gallery', { 'gallery-trio': images.length === 3 ? images.filter((img) => img.video).length >= 2 : images.length > 3 && images.every((img) => img.video) }]}>
           {
             images.map((img, i) => (
               // A photo leads full width; videos are portrait, so they sit side by side instead.
@@ -363,6 +364,12 @@ const home = url('/');
     .gallery-trio .gallery-video :global(.media) {
       max-height: 64vh;
     }
+  }
+  /* A photo among the videos: shown whole at its own shape, edge to edge, on any screen. */
+  .gallery-trio .gallery-link:not(.gallery-video) :global(.media) {
+    aspect-ratio: auto;
+    padding: 0;
+    object-fit: cover;
   }
 
   /* Beside the write-up: stays in view while you read. */

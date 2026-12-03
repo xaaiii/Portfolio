@@ -31,6 +31,9 @@ gallery:
     video: /projects/mirobot-6-axis-arm/writing.mp4
     alt: Video of the Mirobot arm holding a marker and writing letters on a sheet of paper
     caption: Writing "GB2", done by teammates
+  - src: /projects/mirobot-6-axis-arm/team-demo.jpg
+    alt: Three team members standing beside the orange Mirobot arm and its coloured cubes, in front of a screen showing the presentation "Kinematic Modelling & Control of the WLKATA Mirobot"
+    caption: Our team presenting the project with the Mirobot
 ---
 
 ## What the project was
