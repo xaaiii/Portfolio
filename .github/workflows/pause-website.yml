@@ -1,0 +1,23 @@
+# Takes the live site offline (visitors see a 503 page).
+# Run it from the GitHub app: the repo, Actions, "Pause website", Run workflow.
+# One-time setup: add a Vercel access token as the repo secret VERCEL_TOKEN.
+name: Pause website
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-switch
+
+jobs:
+  pause:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash .github/scripts/vercel-site.sh pause
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_PROJECT: zirel-jed-m-manguiat
